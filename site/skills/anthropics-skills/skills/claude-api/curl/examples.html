@@ -87,7 +87,7 @@
 <pre><code class="language-bash">curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 16000,
@@ -104,7 +104,7 @@ escapes, or multi-line content.</p>
 response=$(curl -s https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{&quot;model&quot;:&quot;claude-opus-5-5&quot;,&quot;max_tokens&quot;:16000,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}]}')
 
 # Print the first text block (-r strips the JSON quotes)
@@ -125,7 +125,7 @@ echo &quot;$response&quot; | jq -r '.content[] | select(.type == &quot;text&quot
 <pre><code class="language-bash">curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 64000,
@@ -157,7 +157,7 @@ data: {&quot;type&quot;:&quot;message_stop&quot;}
 <pre><code class="language-bash">curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 16000,
@@ -179,7 +179,7 @@ data: {&quot;type&quot;:&quot;message_stop&quot;}
 <pre><code class="language-bash">curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 16000,
@@ -212,7 +212,7 @@ data: {&quot;type&quot;:&quot;message_stop&quot;}
 <pre><code class="language-bash">curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 16000,
@@ -226,16 +226,16 @@ data: {&quot;type&quot;:&quot;message_stop&quot;}
 <hr />
 <h2>Extended Thinking</h2>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>thinking</code> (or send <code>{"type": "adaptive"}</code>, which is equivalent); <code>{"type": "disabled"}</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>output_config.effort</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>"thinking"</code> runs adaptive (<code>{"type": "adaptive"}</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>{"type": "disabled"}</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Older models:</strong> Use <code>"type": "enabled"</code> with <code>"budget_tokens": N</code> (must be &lt; <code>max_tokens</code>, min 1024).</p>
 </blockquote>
-<pre><code class="language-bash"># Fable 5 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
+<pre><code class="language-bash"># Fable / Mythos 5/5.1/5.2 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
 curl https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -d '{
     &quot;model&quot;: &quot;claude-opus-5-5&quot;,
     &quot;max_tokens&quot;: 16000,
@@ -250,15 +250,15 @@ curl https://api.anthropic.com/v1/messages \
   }'
 </code></pre>
 <hr />
-<h2>Refusal Fallbacks (Claude Fable 5.1) - opt in by default</h2>
-<p>On <code>claude-fable-5-1</code>, safety classifiers may decline a request (HTTP 200 with <code>stop_reason: "refusal"</code>). Fallbacks are <strong>opt-in</strong>: without them the request simply stops. Include the <code>fallbacks</code> parameter and its beta header by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
+<h2>Refusal Fallbacks (Claude Fable 5.2) - opt in by default</h2>
+<p>On <code>claude-fable-5-2</code>, safety classifiers may decline a request (HTTP 200 with <code>stop_reason: "refusal"</code>). Fallbacks are <strong>opt-in</strong>: without them the request simply stops. Include the <code>fallbacks</code> parameter and its beta header by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
 <pre><code class="language-bash">response=$(curl -s https://api.anthropic.com/v1/messages \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
-  -H &quot;anthropic-beta: server-side-fallback-2026-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
+  -H &quot;anthropic-beta: server-side-fallback-2026-07-01&quot; \
   -d '{
-    &quot;model&quot;: &quot;claude-fable-5-1&quot;,
+    &quot;model&quot;: &quot;claude-fable-5-2&quot;,
     &quot;max_tokens&quot;: 16000,
     &quot;fallbacks&quot;: [{&quot;model&quot;: &quot;claude-opus-4-8&quot;}],
     &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}]
@@ -280,7 +280,7 @@ if [ &quot;$(echo &quot;$response&quot; | jq -r '.stop_reason')&quot; != &quot;r
   echo &quot;fallback model served this turn&quot;
 fi
 </code></pre>
-<p>The header must be exactly <code>server-side-fallback-2026-06-01</code> <strong>for this array form</strong>; the newer <code>fallbacks: "default"</code> scalar form uses <code>server-side-fallback-2026-07-01</code> instead (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features), and pairing either header with the other form returns a 400. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p>This array form takes <code>server-side-fallback-2026-06-01</code> or <code>-2026-07-01</code>; the <code>fallbacks: "default"</code> scalar form needs <code>-2026-07-01</code> (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features). Any other <code>server-side-fallback-*</code> value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Required Headers</h2>
 <table>
@@ -304,8 +304,8 @@ fi
 </tr>
 <tr>
 <td><code>anthropic-version</code></td>
-<td><code>2023-06-01</code></td>
-<td>API version</td>
+<td><code>2026-10-21</code></td>
+<td>Required (API version)</td>
 </tr>
 <tr>
 <td><code>anthropic-beta</code></td>

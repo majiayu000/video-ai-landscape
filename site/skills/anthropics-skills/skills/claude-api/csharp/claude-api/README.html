@@ -97,7 +97,7 @@
 </tr>
 <tr>
 <td><code>Anthropic.Models.Messages</code></td>
-<td>non-beta request/response types - <code>MessageCreateParams</code>, <code>Model</code>, <code>Role</code>, <code>ContentBlock</code>, <code>TextBlock</code>, <code>ToolUseBlock</code>, <code>ToolResultBlockParam</code>, <code>Tool*</code> (tool definition classes)</td>
+<td>non-beta request/response types - <code>MessageCreateParams</code>, <code>Model</code>, <code>UserMessageParam</code>, <code>AssistantMessageParam</code>, <code>ContentBlock</code>, <code>TextBlock</code>, <code>ToolUseBlock</code>, <code>ToolResultBlockParam</code>, <code>Speed</code>, <code>Tool*</code> (tool definition classes)</td>
 </tr>
 <tr>
 <td><code>Anthropic.Models.Beta.Messages</code></td>
@@ -108,8 +108,8 @@
 <td>shared beta constants</td>
 </tr>
 <tr>
-<td><code>Anthropic.Models.Beta.Files</code></td>
-<td>Files API types</td>
+<td><code>Anthropic.Models.Files</code></td>
+<td>Files API types (<code>client.Files</code>)</td>
 </tr>
 <tr>
 <td><code>Anthropic.Models.Messages.Batches</code></td>
@@ -125,7 +125,7 @@
 </tr>
 <tr>
 <td><code>Anthropic.Bedrock</code> / <code>Anthropic.Vertex</code> / <code>Anthropic.Foundry</code> / <code>Anthropic.Aws</code></td>
-<td>platform clients (separate NuGet packages): <code>AnthropicBedrockMantleClient</code>, <code>AnthropicFoundryClient</code>, <code>AnthropicAwsClient</code></td>
+<td>platform clients (separate NuGet packages): <code>AnthropicBedrockMantleClient</code>, <code>AnthropicVertexClient</code>, <code>AnthropicFoundryClient</code>, <code>AnthropicAwsClient</code></td>
 </tr>
 </tbody>
 </table>
@@ -143,13 +143,13 @@
 <tbody>
 <tr>
 <td>User profiles</td>
-<td>beta</td>
-<td><code>client.Beta.UserProfiles.Create(...)</code> / <code>.Retrieve(id)</code> / <code>.List()</code>. Pass the returned profile id on the beta messages call. Requires a beta header - check the SDK's beta-headers reference for the current flag.</td>
+<td>non-beta</td>
+<td><code>client.UserProfiles.Create(...)</code> / <code>.Retrieve(id)</code> / <code>.List()</code>. Pass the returned profile id as <code>UserProfileID</code> on <code>MessageCreateParams</code>.</td>
 </tr>
 <tr>
 <td>Agent Skills</td>
-<td>beta</td>
-<td><code>BetaContainerParams</code> (with <code>Skills = [new BetaSkillParams { ... }]</code>), <code>BetaCodeExecutionTool20250825</code>. <code>Betas = ["code-execution-2025-08-25"]</code> (Skills is out of beta - no <code>skills-2025-10-02</code>). Download the output via <code>client.Beta.Files.Download(fileId)</code>.</td>
+<td>non-beta</td>
+<td><code>ContainerParams</code> (with <code>Skills = [new SkillParams { ... }]</code>), <code>CodeExecutionTool20260521</code>. Download the output via <code>client.Files.Download(fileId)</code>, then <code>ReadAsStream()</code> on the response (see <code>files-api.md</code>).</td>
 </tr>
 <tr>
 <td>Advisor tool</td>
@@ -158,13 +158,13 @@
 </tr>
 <tr>
 <td>Cache diagnostics</td>
-<td>beta</td>
-<td><code>Diagnostics = new() { PreviousMessageID = ... }</code>, <code>BetaCacheControlEphemeral</code>, <code>BetaContentBlockParam</code></td>
+<td>non-beta</td>
+<td><code>Diagnostics = new() { PreviousMessageID = ... }</code>, <code>CacheControlEphemeral</code>, <code>ContentBlockParam</code></td>
 </tr>
 <tr>
 <td>Context editing</td>
 <td>beta</td>
-<td><code>ContextManagement = new BetaContextManagementConfig { Edits = [new BetaClearToolUses20250919Edit()] }</code>. <code>Betas = ["context-management-2025-06-27"]</code> (not <code>compact-2026-01-12</code> - that's for <code>BetaCompact20260112Edit</code>).</td>
+<td><code>ContextManagement = new BetaContextManagementConfig { Edits = [new BetaClearToolUses20250919Edit { Trigger = new BetaInputTokensTrigger(30000), Keep = new BetaToolUsesKeep(3), ClearAtLeast = new BetaInputTokensClearAtLeast(5000) }] }</code> (the three settings are optional). <code>Betas = ["context-management-2025-06-27"]</code> (not <code>compact-2026-01-12</code> - that's for <code>BetaCompact20260112Edit</code>).</td>
 </tr>
 <tr>
 <td>Memory tool</td>
@@ -174,7 +174,12 @@
 <tr>
 <td>Programmatic tool calling</td>
 <td>non-beta</td>
-<td><code>CodeExecutionTool20260120</code>, <code>ToolResultBlockParam</code>, <code>ContentBlockParam</code></td>
+<td><code>CodeExecutionTool20260120</code>, <code>ToolResultBlockParam</code>, <code>ContentBlockParam</code>. Continuing a paused call: <code>tool-use.md</code>.</td>
+</tr>
+<tr>
+<td>Vision, citations, search results, mid-conversation system messages, request and response headers</td>
+<td>non-beta</td>
+<td><code>content-and-headers.md</code></td>
 </tr>
 <tr>
 <td>Task budgets</td>
@@ -189,7 +194,7 @@
 <tr>
 <td>Web search</td>
 <td>non-beta</td>
-<td><code>new ToolUnion(new WebSearchTool20260209())</code> - the latest variant with dynamic filtering (Claude Fable 5.1 + Claude Opus 5.5 + Claude Opus 5 + Opus 4.8/4.7/4.6 + Claude Sonnet 5.5 + Claude Sonnet 5 + Sonnet 4.6). For older models or Vertex, use <code>WebSearchTool20250305()</code></td>
+<td><code>new ToolUnion(new WebSearchTool20260318())</code> - a variant with dynamic filtering (Claude 4.6 and later models, Fable and Mythos included). For older models, Vertex, or Foundry deployments hosted on Azure, use <code>WebSearchTool20250305()</code></td>
 </tr>
 </tbody>
 </table>
@@ -198,7 +203,7 @@
 <p>Note that <code>strings</code> will not surface wire-format snake_case field names (<code>output_tokens</code>, <code>stop_reason</code>) - those are stored in the DLL differently. <strong>C# properties are the PascalCase equivalent of the wire field</strong> (<code>response.Usage.OutputTokens</code>, <code>response.StopReason</code>). If you know the wire field name from the docs, write the PascalCase property and compile; do not probe for the snake_case string.</p>
 <h3>Minimal working skeleton</h3>
 <p><strong>Write a plain <code>Program.cs</code> body</strong> - <code>using</code> statements followed by top-level statements, as below. Do <strong>not</strong> add a <code>#!/usr/bin/env dotnet</code> shebang or <code>#:package Anthropic@*</code> directive: those are .NET file-based-app syntax and fail with <code>CS1024: Preprocessor directive expected</code> when the file is compiled via an existing <code>.csproj</code>. The standard project setup (per the <a href="https://platform.claude.com/docs/en/get-started">C# quickstart</a>: <code>dotnet new console</code> -&gt; <code>dotnet add package Anthropic</code> -&gt; edit <code>Program.cs</code> -&gt; <code>dotnet run</code>) provides the <code>.csproj</code> and package reference.</p>
-<p>Start from this - it compiles as-is. Fill in the feature-specific fields; do not spend turns running reflection or XML-doc inspection to discover type names first.</p>
+<p>Start from this - it compiles as-is. Fill in the feature-specific fields; do not spend turns running reflection or XML-doc inspection to discover type names first. These pages assume <code>ImplicitUsings</code>, which <code>dotnet new console</code> turns on. If the <code>.csproj</code> has no <code>&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</code> line, add the <code>using System...;</code> lines the code needs (<code>System.Linq</code>, <code>System.Collections.Generic</code>, <code>System.Threading.Tasks</code>, <code>System.IO</code>).</p>
 <pre><code class="language-csharp">using System;
 using Anthropic;
 using Anthropic.Models.Messages;       // or Anthropic.Models.Beta.Messages for beta endpoints
@@ -209,7 +214,7 @@ var message = await client.Messages.Create(new MessageCreateParams
 {
     Model = &quot;claude-opus-5-5&quot;,
     MaxTokens = 1024,
-    Messages = [ new() { Role = Role.User, Content = &quot;Hello, Claude&quot; } ],
+    Messages = [ new UserMessageParam { Content = &quot;Hello, Claude&quot; } ],
 });
 
 Console.WriteLine(message);
@@ -226,7 +231,7 @@ var response = await client.Beta.Messages.Create(new MessageCreateParams
     Model = &quot;claude-opus-5-5&quot;,
     MaxTokens = 4096,
     Betas = [&quot;&lt;beta-flag&gt;&quot;],
-    Messages = [ new() { Role = Role.User, Content = &quot;...&quot; } ],
+    Messages = [ new BetaUserMessageParam { Content = &quot;...&quot; } ],
     // Tools = new BetaToolUnion[] { new BetaSomeTool { ... } },   // for tool features
 });
 
@@ -260,7 +265,7 @@ var parameters = new MessageCreateParams
 {
     Model = &quot;claude-opus-5-5&quot;,
     MaxTokens = 16000,
-    Messages = [new() { Role = Role.User, Content = &quot;What is the capital of France?&quot; }]
+    Messages = [new UserMessageParam { Content = &quot;What is the capital of France?&quot; }]
 };
 var response = await client.Messages.Create(parameters);
 
@@ -276,7 +281,7 @@ foreach (var text in response.Content.Select(b =&gt; b.Value).OfType&lt;TextBloc
 <h2>Thinking</h2>
 <p><strong>Adaptive thinking is the recommended mode for Claude 4.6+ models.</strong> Claude decides dynamically when and how much to think.</p>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (below). <code>new ThinkingConfigEnabled { BudgetTokens = N }</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (below). <code>new ThinkingConfigEnabled { BudgetTokens = N }</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>Thinking</code> (or send <code>ThinkingConfigAdaptive</code>, which is equivalent); <code>ThinkingConfigDisabled</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>OutputConfig.Effort</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>Thinking</code> runs adaptive (<code>ThinkingConfigAdaptive</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>ThinkingConfigDisabled</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Older models:</strong> Use <code>new ThinkingConfigEnabled { BudgetTokens = N }</code> (budget must be &lt; <code>MaxTokens</code>, min 1024).</p>
@@ -289,11 +294,11 @@ var response = await client.Messages.Create(new MessageCreateParams
     MaxTokens = 16000,
     // ThinkingConfigParam? implicitly converts from the concrete variant classes -
     // no wrapper needed.
-    // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
     Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
     Messages =
     [
-        new() { Role = Role.User, Content = &quot;Solve: 27 * 453&quot; },
+        new UserMessageParam { Content = &quot;Solve: 27 * 453&quot; },
     ],
 });
 
@@ -313,13 +318,14 @@ foreach (var block in response.Content)
 <p>Alternative to <code>TryPick*</code>: <code>.Select(b =&gt; b.Value).OfType&lt;ThinkingBlock&gt;()</code> (same LINQ pattern as the Basic Message example).</p>
 <hr />
 <h2>Context Editing / Compaction (Beta)</h2>
-<p><strong>Beta-namespace prefix is inconsistent</strong> (source-verified against <code>src/Anthropic/Models/Beta/Messages/*.cs</code> @ 12.9.0). No prefix: <code>MessageCreateParams</code>, <code>MessageCountTokensParams</code>, <code>Role</code>, <code>Speed</code>. <strong>Everything else has the <code>Beta</code> prefix</strong>: <code>BetaMessageParam</code>, <code>BetaMessage</code>, <code>BetaContentBlock</code>, <code>BetaToolUseBlock</code>, all block param types. The unprefixed <code>Role</code> WILL collide with <code>Anthropic.Models.Messages.Role</code> if you import both namespaces (CS0104). Safest: import only Beta; if mixing, alias the beta <code>Role</code>:</p>
+<p><strong>Beta-namespace prefix is inconsistent</strong> (Anthropic 13.1.0). No prefix: <code>MessageCreateParams</code>, <code>MessageCountTokensParams</code>, <code>Speed</code>, <code>Display</code>, <code>Effort</code>, and helper unions such as <code>Tool</code> and <code>ContentBlock</code> (a beta response's blocks are <code>BetaContentBlock</code>). Message and block types have it: <code>BetaUserMessageParam</code>, <code>BetaMessage</code>, <code>BetaToolUseBlock</code>, all block param types. Importing both namespaces makes the unprefixed names ambiguous (CS0104). Safest: import only Beta; if mixing, alias the non-beta namespace:</p>
 <pre><code class="language-csharp">using Anthropic.Models.Beta.Messages;
 using NonBeta = Anthropic.Models.Messages;  // only if you also need non-beta types
-// Now: MessageCreateParams, BetaMessageParam, Role (beta's), NonBeta.Role (if needed)
+// Now: MessageCreateParams (beta's), NonBeta.MessageCreateParams (if needed)
 </code></pre>
-<p><code>BetaMessage.Content</code> is <code>IReadOnlyList&lt;BetaContentBlock&gt;</code> - a 15-variant discriminated union. Narrow with <code>TryPick*</code>. <strong>Response <code>BetaContentBlock</code> is NOT assignable to param <code>BetaContentBlockParam</code></strong> - there's no <code>.ToParam()</code> in C#. Round-trip by converting each block:</p>
-<pre><code class="language-csharp">using Anthropic.Models.Beta.Messages;
+<p><code>BetaMessage.Content</code> is <code>IReadOnlyList&lt;BetaContentBlock&gt;</code> - an 18-variant discriminated union. Narrow with <code>TryPick*</code>. <strong>Response <code>BetaContentBlock</code> is NOT assignable to param <code>BetaContentBlockParam</code></strong> - there's no <code>.ToParam()</code> in C#. Send the reply back by wrapping each block's JSON, which keeps thinking and compaction blocks intact:</p>
+<pre><code class="language-csharp">using System.Linq;
+using Anthropic.Models.Beta.Messages;
 
 var betaParams = new MessageCreateParams   // no Beta prefix - see unprefixed list above
 {
@@ -350,19 +356,9 @@ if (resp.ContextManagement is { } ctx)
         Console.WriteLine($&quot;cleared {edit.ClearedInputTokens} tokens&quot;);
 }
 
-// ROUND-TRIP: BetaMessageParam.Content is BetaMessageParamContent (a string|list
-// union). It implicit-converts from List&lt;BetaContentBlockParam&gt;, NOT from the
-// response's IReadOnlyList&lt;BetaContentBlock&gt;. Convert each block:
-List&lt;BetaContentBlockParam&gt; paramBlocks = [];
-foreach (var b in resp.Content)
-{
-    if (b.TryPickText(out var t)) paramBlocks.Add(new BetaTextBlockParam { Text = t.Text });
-    else if (b.TryPickCompaction(out var c)) paramBlocks.Add(new BetaCompactionBlockParam { Content = c.Content });
-    // ... other variants as needed
-}
-messages.Add(new BetaMessageParam { Role = Role.Assistant, Content = paramBlocks });
+messages.Add(new BetaAssistantMessageParam { Content = resp.Content.Select(b =&gt; new BetaContentBlockParam(b.Json)).ToList() });
 </code></pre>
-<p>All 15 <code>BetaContentBlock.TryPick*</code> variants: <code>Text</code>, <code>Thinking</code>, <code>RedactedThinking</code>, <code>ToolUse</code>, <code>ServerToolUse</code>, <code>WebSearchToolResult</code>, <code>WebFetchToolResult</code>, <code>CodeExecutionToolResult</code>, <code>BashCodeExecutionToolResult</code>, <code>TextEditorCodeExecutionToolResult</code>, <code>ToolSearchToolResult</code>, <code>McpToolUse</code>, <code>McpToolResult</code>, <code>ContainerUpload</code>, <code>Compaction</code>.</p>
+<p>All 18 <code>BetaContentBlock.TryPick*</code> variants: <code>Text</code>, <code>Thinking</code>, <code>RedactedThinking</code>, <code>ToolUse</code>, <code>ServerToolUse</code>, <code>WebSearchToolResult</code>, <code>WebFetchToolResult</code>, <code>AdvisorToolResult</code>, <code>CodeExecutionToolResult</code>, <code>BashCodeExecutionToolResult</code>, <code>TextEditorCodeExecutionToolResult</code>, <code>ToolSearchToolResult</code>, <code>McpToolUse</code>, <code>McpToolResult</code>, <code>McpToolListing</code>, <code>ContainerUpload</code>, <code>Compaction</code>, <code>Fallback</code>.</p>
 <p><strong><code>BetaToolUseBlock.Input</code> is <code>IReadOnlyDictionary&lt;string, JsonElement&gt;</code></strong> - index by key then call the <code>JsonElement</code> extractor:</p>
 <pre><code class="language-csharp">if (block.TryPickToolUse(out BetaToolUseBlock? tu))
 {
@@ -392,7 +388,7 @@ messages.Add(new BetaMessageParam { Role = Role.Assistant, Content = paramBlocks
 <h2>Token Counting</h2>
 <pre><code class="language-csharp">MessageTokensCount result = await client.Messages.CountTokens(new MessageCountTokensParams {
     Model = &quot;claude-opus-5-5&quot;,
-    Messages = [new() { Role = Role.User, Content = &quot;Hello&quot; }],
+    Messages = [new UserMessageParam { Content = &quot;Hello&quot; }],
 });
 long tokens = result.InputTokens;
 </code></pre>
@@ -400,8 +396,7 @@ long tokens = result.InputTokens;
 <hr />
 <h2>PDF / Document Input</h2>
 <p><code>DocumentBlockParam</code> takes a <code>DocumentBlockParamSource</code> union: <code>Base64PdfSource</code> / <code>UrlPdfSource</code> / <code>PlainTextSource</code> / <code>ContentBlockSource</code>. <code>Base64PdfSource</code> auto-sets <code>MediaType = "application/pdf"</code> and <code>Type = "base64"</code>.</p>
-<pre><code class="language-csharp">new MessageParam {
-    Role = Role.User,
+<pre><code class="language-csharp">new UserMessageParam {
     Content = new List&lt;ContentBlockParam&gt; {
         new DocumentBlockParam { Source = new Base64PdfSource { Data = base64String } },
         new TextBlockParam { Text = &quot;Summarize this PDF&quot; },
@@ -409,11 +404,10 @@ long tokens = result.InputTokens;
 }
 </code></pre>
 <hr />
-<h2>Fast Mode (Beta)</h2>
-<pre><code class="language-csharp">var response = await client.Beta.Messages.Create(new MessageCreateParams {
+<h2>Fast Mode</h2>
+<pre><code class="language-csharp">var response = await client.Messages.Create(new MessageCreateParams {
     Model = &quot;claude-opus-5-5&quot;, MaxTokens = 4096,
     Speed = Speed.Fast,
-    Betas = [&quot;fast-mode-2026-02-01&quot;],
     Messages = [...],
 });
 </code></pre>
@@ -424,7 +418,7 @@ var one = await client.Models.Retrieve(&quot;claude-opus-5-5&quot;);
 </code></pre>
 <h2>Long Output (128k) + Prefill</h2>
 <p>Set <code>MaxTokens = 128000</code> on <code>client.Messages</code> and use the streaming path (see <code>streaming.md</code>). On Claude 4+ models, 128k output is native - no <code>output-128k-*</code> beta header or beta namespace is needed.</p>
-<p><strong>Prefilling the assistant message</strong> (putting a trailing <code>Role.Assistant</code> message in the input) is <strong>not supported</strong> on Claude Fable 5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 4.6, and Claude Haiku 5.5 - requests return a 400. Use <code>OutputConfig.Format</code> (structured outputs) instead.</p>
+<p><strong>Prefilling the assistant message</strong> (putting a trailing <code>AssistantMessageParam</code> in the input) is <strong>not supported</strong> on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Claude Sonnet 5.5, Claude Sonnet 5, Sonnet 4.6, and Claude Haiku 5.5 - requests return a 400. Use <code>OutputConfig.Format</code> (structured outputs) instead.</p>
 <h2>Stop Details</h2>
 <p>When <code>StopReason</code> is <code>"refusal"</code>, the response includes structured <code>StopDetails</code>:</p>
 <pre><code class="language-csharp">if (response.StopReason == &quot;refusal&quot; &amp;&amp; response.StopDetails is { } details)
@@ -433,7 +427,7 @@ var one = await client.Models.Retrieve(&quot;claude-opus-5-5&quot;);
     Console.WriteLine($&quot;Explanation: {details.Explanation}&quot;);
 }
 </code></pre>
-<p><strong>Refusal fallbacks (Claude Fable 5.1) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. In <code>claude-fable-5-1</code> code, include <code>Fallbacks = [new(Model.ClaudeOpus4_8)]</code> plus the <code>AnthropicBeta.ServerSideFallback2026_06_01</code> beta on the beta messages call by default - a policy decline is re-served by the fallback model inside the same call. Not available on Amazon Bedrock, Vertex AI, or Microsoft Foundry - use the client-side handler there: <code>new AnthropicClient { Handlers = [new BetaRefusalFallbackHandler { Fallbacks = [new(Model.ClaudeOpus4_8)] }] }</code> (namespace <code>Anthropic.Helpers</code>), with per-conversation state via <code>BetaFallbackState.Create()</code> scoped with <code>using (fallbackState.Use()) { ... }</code>. Full semantics (billing, sticky routing, streaming) and a runnable example: <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason, and the C# SDK repo's <code>examples/</code> (WebFetch via <code>shared/live-sources.md</code>).</p>
+<p><strong>Refusal fallbacks - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. In <code>claude-fable-5-2</code>, <code>claude-fable-5-1</code>, <code>claude-opus-5-5</code>, <code>claude-opus-5</code>, and <code>claude-sonnet-5-5</code> code, include <code>Fallbacks = new Default()</code> (the API's <code>"default"</code> form) plus <code>Betas = ["server-side-fallback-2026-07-01"]</code> on the beta messages call by default - a decline in a category that has a recommended fallback is re-served by that model inside the same call; in other categories the refusal stands. The array form takes the same beta: <code>Fallbacks = new([new("claude-opus-4-8")])</code> (a bare <code>[...]</code> doesn't compile on the request); for <code>claude-sonnet-5-5</code> it may name only <code>claude-sonnet-5</code>. Both forms are documented only for the Claude API and Claude Models on Google Cloud (Anthropic managed). Elsewhere, set <code>Handlers</code> on the platform's client (shown here on <code>AnthropicClient</code>): <code>new AnthropicClient { Handlers = [new BetaRefusalFallbackHandler { Fallbacks = [new("claude-opus-4-8")] }] }</code> (namespace <code>Anthropic.Helpers</code>), with per-conversation state via <code>BetaFallbackState.Create()</code> scoped with <code>using (fallbackState.Use()) { ... }</code>. A <code>claude-sonnet-5-5</code> request that sends <code>between_tools</code> can't use the handler: see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Sonnet 5.5 -&gt; Safeguards and fallback. Full semantics (billing, sticky routing, streaming) and a runnable example: <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason, and the C# SDK repo's <code>examples/</code> (fetch it from <code>shared/live-sources.md</code>).</p>
 <hr />
 <h2>Managed Agents (Beta)</h2>
 <p>The C# SDK supports Managed Agents via <code>client.Beta.Agents</code>, <code>client.Beta.Sessions</code>, <code>client.Beta.Environments</code>, and related namespaces. See <code>shared/managed-agents-overview.md</code> for the architecture and <code>curl/managed-agents.md</code> for the wire-level reference.</p></main>

@@ -93,6 +93,7 @@ client = Anthropic::Client.new
 # Explicit API key
 client = Anthropic::Client.new(api_key: &quot;your-api-key&quot;)
 </code></pre>
+<p>A key that isn't scoped to one workspace must name one: pass <code>workspace_id: "wrkspc_..."</code> on each <code>create</code>.</p>
 <hr />
 <h2>Basic Message Request</h2>
 <pre><code class="language-ruby">message = client.messages.create(
@@ -112,7 +113,7 @@ end
 <hr />
 <h2>Extended Thinking</h2>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>thinking</code> (or send <code>{ type: "adaptive" }</code>, which is equivalent); <code>{ type: "disabled" }</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>output_config.effort</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>thinking:</code> runs adaptive (<code>{ type: "adaptive" }</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>{ type: "disabled" }</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Older models:</strong> Use <code>thinking: { type: "enabled", budget_tokens: N }</code> (must be &lt; <code>max_tokens</code>, min 1024).</p>
@@ -153,7 +154,7 @@ end
   puts &quot;Explanation: #{message.stop_details.explanation}&quot;
 end
 </code></pre>
-<p><strong>Refusal fallbacks (Claude Fable 5.1) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-1</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-06-01</code>, <code>fallbacks: [{model: "claude-opus-4-8"}]</code> on the beta messages call) by default. The exact Ruby binding (and the client-side middleware for providers without server-side support) is not documented here - WebFetch the Ruby SDK repo's <code>examples/</code> from <code>shared/live-sources.md</code>; full semantics in <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p><strong>Refusal fallbacks (Claude Fable 5.2) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-2</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-07-01</code>, <code>fallbacks: [{model: "claude-opus-4-8"}]</code> on the beta messages call) by default. The exact Ruby binding (and the client-side middleware for providers without server-side support) is not documented here - fetch the Ruby SDK repo's <code>examples/</code> from <code>shared/live-sources.md</code>; full semantics in <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Beta Features</h2>
 <p><code>betas:</code> is only valid on <code>client.beta.messages.create</code>, not the non-beta path.</p>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>google-cloud-anthropic-managed · Anthropic 官方参照</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="google-cloud-anthropic-managed · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/google-cloud-anthropic-managed">
+<meta property="og:type" content="website">
+<meta property="og:title" content="google-cloud-anthropic-managed · Anthropic 官方参照">
+<meta property="og:description" content="google-cloud-anthropic-managed · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/google-cloud-anthropic-managed">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="google-cloud-anthropic-managed · Anthropic 官方参照">
+<meta name="twitter:description" content="google-cloud-anthropic-managed · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/google-cloud-anthropic-managed.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Claude Models on Google Cloud (Anthropic managed)</h1>
+<p><strong>Anthropic-operated</strong> Claude API, reached through a Google Cloud project - Google credentials, Google Cloud IAM access control, and Google Cloud Marketplace billing. Request bodies, streaming, responses, and the <code>anthropic-version</code> / <code>anthropic-beta</code> headers are the Claude API's. The URL is not: see Required configuration. Model IDs are the Claude API's too (<code>claude-opus-5-5</code>, <code>claude-sonnet-5-5</code>) - <strong>no prefix and no <code>@</code> date separator</strong>. For per-feature availability, see <code>shared/platform-availability.md</code>.</p>
+<blockquote>
+<p><strong>Not the same as Google Vertex AI.</strong> Google operates Vertex AI, and the docs now call Claude there "Claude Models on Google Cloud (Google managed)", part of Google Cloud's Agent Platform. It has its own endpoints, request format, and feature set, and its client is <code>AnthropicVertex</code>.</p>
+</blockquote>
+<hr />
+<h2>Which one is the user on?</h2>
+<table>
+<thead>
+<tr>
+<th>What to check</th>
+<th>This platform</th>
+<th>Vertex AI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDK client in the code</td>
+<td>Name contains <code>GoogleCloud</code> (<code>googlecloud</code> in Go)</td>
+<td>Name contains <code>Vertex</code> (<code>vertex</code> in Go)</td>
+</tr>
+<tr>
+<td>Host in request URLs</td>
+<td><code>claude.googleapis.com</code></td>
+<td>A host containing <code>aiplatform</code>, such as <code>aiplatform.googleapis.com</code></td>
+</tr>
+<tr>
+<td>IAM roles</td>
+<td><code>roles/claude.admin</code>, <code>roles/claude.user</code>, <code>roles/claude.viewer</code></td>
+<td>Google's own roles for Vertex AI</td>
+</tr>
+</tbody>
+</table>
+<p>"Claude Models on Google Cloud" without the parenthetical covers both offerings. If that or plain "Google Cloud" is all the user says and none of these settles it, ask which one they use.</p>
+<hr />
+<h2>Client &amp; install</h2>
+<p>First-time setup (a Marketplace subscription, two services to enable, and an Anthropic organization) is on the docs page in <code>shared/live-sources.md</code>. Use the latest release of each SDK. The newest major versions send API version <code>2026-10-21</code>, which rejects some requests older code sends: see <code>shared/api-version-migration.md</code>. These clients are in beta.</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Install</th>
+<th>Client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td><code>pip install -U "anthropic[google_cloud]"</code></td>
+<td><code>from anthropic import AnthropicGoogleCloud</code> -&gt; <code>AnthropicGoogleCloud()</code></td>
+</tr>
+<tr>
+<td>TypeScript</td>
+<td><code>npm install @anthropic-ai/google-cloud-sdk</code></td>
+<td><code>import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk"</code> -&gt; <code>new AnthropicGoogleCloud()</code></td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>go get github.com/anthropics/anthropic-sdk-go/v2</code>; in a project still on the bare module path, <code>go get github.com/anthropics/anthropic-sdk-go</code> (v1.83.0 or later). Use one path for every import: mixing them doesn't compile</td>
+<td><code>import "github.com/anthropics/anthropic-sdk-go/v2/googlecloud"</code> (on the bare path, <code>import "github.com/anthropics/anthropic-sdk-go/googlecloud"</code>) -&gt; <code>googlecloud.NewClient(ctx, googlecloud.ClientConfig{})</code> (returns <code>*googlecloud.Client</code> and an error)</td>
+</tr>
+<tr>
+<td>C#</td>
+<td><code>dotnet add package Anthropic.GoogleCloud</code></td>
+<td><code>using Anthropic.GoogleCloud;</code> -&gt; <code>new AnthropicGoogleCloudClient()</code></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>com.anthropic:anthropic-java</code> plus <code>com.anthropic:anthropic-java-google-cloud</code>, both at the same latest version</td>
+<td><code>AnthropicOkHttpClient.builder().backend(GoogleCloudBackend.fromEnv()).build()</code> (from <code>com.anthropic.googlecloud.backends</code>)</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td><code>composer require anthropic-ai/sdk google/auth</code></td>
+<td><code>use Anthropic\GoogleCloud\Client;</code> -&gt; <code>new Client()</code></td>
+</tr>
+<tr>
+<td>Ruby</td>
+<td><code>gem install anthropic googleauth</code></td>
+<td><code>Anthropic::GoogleCloudClient.new</code></td>
+</tr>
+<tr>
+<td><code>ant</code> CLI</td>
+<td>See <code>ant</code> CLI below</td>
+<td>No client to construct</td>
+</tr>
+</tbody>
+</table>
+<p>After construction, call the client as you would <code>Anthropic()</code> - <code>client.messages.create(...)</code>, <code>client.beta.sessions.*</code>, etc. Feature limits are in <code>shared/platform-availability.md</code>.</p>
+<hr />
+<h2>Required configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Env var</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project ID</td>
+<td><code>ANTHROPIC_GOOGLE_CLOUD_PROJECT</code>, then <code>GOOGLE_CLOUD_PROJECT</code></td>
+<td>If neither is set, the project that Application Default Credentials reports, when the credential type carries one.</td>
+</tr>
+<tr>
+<td>Workspace ID</td>
+<td><code>ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID</code></td>
+<td>Required unless you set the base URL (<code>ANTHROPIC_GOOGLE_CLOUD_BASE_URL</code>): without either, the client raises an error. Organization-level routes (paths starting <code>/v1/organizations/</code>) and user profile routes (<code>/v1/user_profiles</code>) don't need it. Starts with <code>wrkspc_</code>. In the Claude Console, under Settings &gt; Workspaces; a developer without Console access must ask someone who has it.</td>
+</tr>
+<tr>
+<td>Location</td>
+<td><code>ANTHROPIC_GOOGLE_CLOUD_LOCATION</code></td>
+<td>Defaults to <code>global</code>. Leave it there.</td>
+</tr>
+</tbody>
+</table>
+<p>A value passed to the constructor wins over the environment: <code>project</code> and <code>workspace_id</code> in Python and Ruby, <code>project</code> and <code>workspaceId</code> in TypeScript and PHP, <code>Project</code> and <code>WorkspaceID</code> in Go, <code>.project()</code> and <code>.workspaceId()</code> on <code>GoogleCloudBackend.builder().fromEnv()</code> in Java, <code>Project</code> and <code>WorkspaceId</code> on <code>GoogleCloudClientOptions</code> in C#.</p>
+<p><strong>Never write the endpoint by hand in SDK code</strong> - the client builds it from these values. For raw HTTP, take the URL from the docs page in <code>shared/live-sources.md</code>, send <code>Authorization: Bearer &lt;Google access token&gt;</code>, and send neither <code>x-api-key</code> nor <code>anthropic-workspace-id</code> (the workspace ID is in the URL).</p>
+<h2><code>ant</code> CLI</h2>
+<p>Use the latest <code>ant</code> (1.43.0 or later): versions before 1.39.0 ignore these settings and may send requests to the Claude API. Set the project and workspace ID as above, or pass <code>--google-cloud-project</code> and <code>--google-cloud-workspace-id</code>, and sign in with <code>gcloud auth application-default login</code>; <code>ant auth login</code> doesn't apply. Setting the project, workspace ID or location, by variable or flag, makes <code>ant</code> use this platform; <code>GOOGLE_CLOUD_PROJECT</code> alone doesn't.</p>
+<p>Unset <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code>, <code>ANTHROPIC_PROFILE</code> and Anthropic's Workload Identity Federation env vars (<code>ANTHROPIC_FEDERATION_RULE_ID</code>, <code>ANTHROPIC_ORGANIZATION_ID</code>, <code>ANTHROPIC_SERVICE_ACCOUNT_ID</code>, <code>ANTHROPIC_IDENTITY_TOKEN</code>, <code>ANTHROPIC_IDENTITY_TOKEN_FILE</code>) and leave out <code>--profile</code>, <code>--api-key-stdin</code> and <code>--auth-token-stdin</code>, since each outranks these settings. Also unset <code>ANTHROPIC_WORKSPACE_ID</code> and leave out <code>--workspace-id</code>, which send a header this platform refuses. Then confirm with <code>ant auth status</code> that <code>Google Cloud</code> is the active credential. <code>--base-url</code> and <code>ANTHROPIC_BASE_URL</code> aren't used (<code>--google-cloud-base-url</code> or <code>ANTHROPIC_GOOGLE_CLOUD_BASE_URL</code> overrides the URL and receives the Google token, so unset a leftover one), and <code>ant beta:worker</code> isn't supported.</p>
+<h2>Authentication</h2>
+<p>The SDK clients get a Google access token from Application Default Credentials: <code>gcloud auth application-default login</code> for local development, the attached service account on Google Cloud, or <code>GOOGLE_APPLICATION_CREDENTIALS</code> for a key file. Google's Workload Identity Federation and service account impersonation also work through Application Default Credentials. The identity making calls needs <code>roles/claude.user</code> on the project.</p>
+<p><strong>There are no API keys here.</strong> The SDK clients ignore <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code>, and <code>ANTHROPIC_BASE_URL</code>, and the Claude Console can't create keys for this organization.</p>
+<hr />
+<h2>What to tell users</h2>
+<ul>
+<li>Treat it as the Claude API: sections of this skill about the Claude API apply, except where this file or <code>shared/platform-availability.md</code> says otherwise. Do <strong>not</strong> apply Vertex AI's feature limits or use <code>AnthropicVertex</code>.</li>
+<li>Setup creates a new Anthropic organization, separate from any the company already has. Workspaces and Console settings don't carry over, and files, skills, batches, and Managed Agents resources stay in the old organization. A Zero Data Retention arrangement doesn't carry over either, and a beta limited to selected organizations needs the same access on the new one.</li>
+<li>Managed Agents works here through the client above. Access is checked when a session or deployment is created, not while it runs, so revoking an identity's access stops neither. To stop a running session, send it a <code>user.interrupt</code> event by itself; once it's <code>idle</code>, you can archive or delete it. To stop a deployment, pause or archive it: it doesn't re-check its creator's access on each scheduled run. MCP tunnels aren't available. For self-hosted workers, which you write yourself here, see <code>shared/managed-agents-self-hosted-sandboxes.md</code> -&gt; What changes vs <code>cloud</code>; that file's steps for environment keys and the pre-built workers don't apply here.</li>
+<li>Most of the Admin API is not offered here (<code>shared/admin-api.md</code> -&gt; Platform Restrictions). Of the predefined roles, only <code>roles/claude.admin</code> can open the Claude Console, which is reached from the Google Cloud console. When a task can be done either in the Console or through the API or <code>ant</code>, use the API or <code>ant</code>.</li>
+<li>This skill has no per-token prices for this platform, and whether the first-party prices in SKILL.md apply is unknown. US-only inference (<code>inference_geo: "us"</code>) has the same 1.1x multiplier as on the Claude API.</li>
+<li>A <strong>403</strong> can come from Google: check that <code>claude.googleapis.com</code> is enabled on the project and that the caller has <code>roles/claude.user</code> or <code>roles/claude.admin</code> (organization-level routes need <code>roles/claude.admin</code>). If both are fine, see <code>shared/error-codes.md</code> -&gt; 403 Forbidden. A 404 <code>not_found_error</code> for a model means the organization doesn't have access to it, so use another model.</li>
+<li>Moving from Vertex AI: do the first-time setup and grant <code>roles/claude.user</code>, then replace the client, set the project and workspace ID, and replace the <code>@</code> before the date in older model IDs with a hyphen. Vertex AI's regional and multi-region endpoints have no match here (the location stays <code>global</code>), so check data-location needs first. For US-only inference, set <code>inference_geo: "us"</code> on each request.</li>
+</ul></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

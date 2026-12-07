@@ -85,7 +85,7 @@
 <li>Most batches complete within 1 hour; maximum 24 hours</li>
 <li>Results available for 29 days after creation</li>
 <li>50% cost reduction on all token usage</li>
-<li>All Messages API features supported (vision, tools, caching, etc.)</li>
+<li>Most Messages API features supported (vision, tools, caching, etc.); a batch request can't set <code>stream</code>, <code>speed</code>, <code>fallbacks</code> or <code>max_tokens: 0</code></li>
 </ul>
 <hr />
 <h2>Create a Batch</h2>
@@ -146,7 +146,8 @@ print(f&quot;Errored: {batch.request_counts.errored}&quot;)
             text = next((b.text for b in msg.content if b.type == &quot;text&quot;), &quot;&quot;)
             print(f&quot;[{result.custom_id}] {text[:100]}&quot;)
         case &quot;errored&quot;:
-            if result.result.error.type == &quot;invalid_request&quot;:
+            api_error = result.result.error.error
+            if api_error.type == &quot;invalid_request_error&quot;:
                 print(f&quot;[{result.custom_id}] Validation error - fix request and retry&quot;)
             else:
                 print(f&quot;[{result.custom_id}] Server error - safe to retry&quot;)

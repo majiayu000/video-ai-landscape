@@ -82,27 +82,29 @@
 <p><strong>Note:</strong> The PHP SDK is the official Anthropic SDK for PHP. A beta tool runner is available via <code>$client-&gt;beta-&gt;messages-&gt;toolRunner()</code>. Structured output helpers are supported via <code>StructuredOutputModel</code> classes. Agent SDK is not available. Bedrock, Vertex AI, and Foundry clients are supported.</p>
 </blockquote>
 <h2>Installation</h2>
-<pre><code class="language-bash">composer require &quot;anthropic-ai/sdk&quot;
+<pre><code class="language-bash">composer require &quot;anthropic-ai/sdk&quot; &quot;guzzlehttp/guzzle:^7&quot;
 </code></pre>
 <h2>Client Initialization</h2>
 <pre><code class="language-php">use Anthropic\Client;
 
-// Using API key from environment variable
-$client = new Client(apiKey: getenv(&quot;ANTHROPIC_API_KEY&quot;));
+// Reads ANTHROPIC_API_KEY from the environment, or another configured credential such as an `ant auth login` profile
+$client = new Client();
 </code></pre>
+<p>Timeouts, retries, raw responses and headers, list paging: <code>php/claude-api/client-options.md</code>.</p>
 <h3>Amazon Bedrock</h3>
 <pre><code class="language-php">use Anthropic\Bedrock\MantleClient;
 
 // Messages-API Bedrock endpoint. Reads AWS credentials from env.
 $client = new MantleClient(awsRegion: 'us-east-1');
 </code></pre>
-<p>Model IDs on Bedrock take an <code>anthropic.</code> prefix - e.g. <code>model: 'anthropic.claude-opus-5-5'</code>.</p>
+<p>Model IDs on Bedrock take an <code>anthropic.</code> prefix - e.g. <code>model: 'anthropic.claude-opus-5-5'</code>. Claude Fable 5.2 and Claude Mythos 5.2 aren't on this client (SKILL.md -&gt; Amazon Bedrock).</p>
+<p>For a model older than Claude 4.7, pin <code>anthropic-ai/sdk</code> to 0.x (<code>composer require "anthropic-ai/sdk:^0.61"</code>): 1.0.0 and later send API version <code>2026-10-21</code>, which Bedrock accepts only for Claude 4.7 and later (SKILL.md -&gt; Amazon Bedrock).</p>
 <h3>Google Vertex AI</h3>
 <pre><code class="language-php">use Anthropic\Vertex;
 
-// Constructor is private. Parameter is `location`, not `region`.
+// Needs `composer require google/auth`. Constructor is private.
 $client = Vertex\Client::fromEnvironment(
-    location: 'us-east5',
+    region: 'global',
     projectId: 'my-project-id',
 );
 </code></pre>
@@ -110,8 +112,8 @@ $client = Vertex\Client::fromEnvironment(
 <pre><code class="language-php">use Anthropic\Foundry;
 
 // Constructor is private. baseUrl or resource is required.
-$client = Foundry\Client::withCredentials(
-    apiKey: getenv('ANTHROPIC_FOUNDRY_API_KEY'),
+// Reads the key from ANTHROPIC_FOUNDRY_API_KEY.
+$client = Foundry\Client::fromEnvironment(
     baseUrl: 'https://&lt;resource&gt;.services.ai.azure.com/anthropic/v1',
 );
 </code></pre>
@@ -151,7 +153,7 @@ foreach ($message-&gt;content as $block) {
 $message = $client-&gt;messages-&gt;create(
     model: 'claude-opus-5-5',
     maxTokens: 16000,
-    thinking: ['type' =&gt; 'adaptive', 'display' =&gt; 'summarized'], // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    thinking: ['type' =&gt; 'adaptive', 'display' =&gt; 'summarized'], // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
     messages: [
         ['role' =&gt; 'user', 'content' =&gt; 'Solve: 27 * 453'],
     ],
@@ -169,7 +171,7 @@ foreach ($message-&gt;content as $block) {
 }
 </code></pre>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (above). <code>['type' =&gt; 'enabled', 'budgetTokens' =&gt; N]</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (above). <code>['type' =&gt; 'enabled', 'budgetTokens' =&gt; N]</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>thinking:</code> (or send <code>['type' =&gt; 'adaptive']</code>, which is equivalent); <code>['type' =&gt; 'disabled']</code> returns a 400 at every effort, as does a thinking budget. Control depth with the <code>outputConfig:</code> effort instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>thinking:</code> runs adaptive (<code>['type' =&gt; 'adaptive']</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>['type' =&gt; 'disabled']</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Older models:</strong> Use <code>thinking: ['type' =&gt; 'enabled', 'budgetTokens' =&gt; N]</code> (budget must be &lt; <code>maxTokens</code>, min 1024).</p>
@@ -197,7 +199,7 @@ foreach ($message-&gt;content as $block) {
     echo &quot;Explanation: &quot; . $message-&gt;stopDetails-&gt;explanation . &quot;\n&quot;;
 }
 </code></pre>
-<p><strong>Refusal fallbacks (Claude Fable 5.1) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-1</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-06-01</code>, fallback model <code>claude-opus-4-8</code>, on the beta messages call) by default. The exact PHP binding (and the client-side middleware for providers without server-side support) is not documented here - WebFetch the PHP SDK repo's <code>examples/</code> from <code>shared/live-sources.md</code>; full semantics in <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p><strong>Refusal fallbacks (Claude Fable 5.2) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-2</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-07-01</code>, fallback model <code>claude-opus-4-8</code>, on the beta messages call) by default. The exact PHP binding (and the client-side middleware for providers without server-side support) is not documented here - fetch the PHP SDK repo's <code>examples/</code> from <code>shared/live-sources.md</code>; full semantics in <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Error Type</h2>
 <p><code>APIStatusException</code> exposes a <code>-&gt;type</code> property for programmatic error classification:</p>

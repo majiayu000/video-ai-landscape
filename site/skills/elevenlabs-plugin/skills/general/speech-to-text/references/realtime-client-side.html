@@ -251,10 +251,18 @@ detected language code in a delayed final transcript event.</p>
 languages, <code>entityDetection</code> for entity events, and <code>filterBackgroundAudio</code> to reduce false
 activation from background speech and ambient noise. Do not combine <code>filterBackgroundAudio</code> with
 <code>includeTimestamps</code>. Enterprise zero-retention sessions can set <code>enableLogging: false</code>.</p>
+<p>To redact entities, pass <code>entityRedaction</code> (same values as <code>entityDetection</code>) and optionally
+<code>entityRedactionMode</code> (<code>redacted</code>, <code>entity_type</code>, or <code>enumerated_entity_type</code>, the default). With
+<code>Scribe.connect</code>, listen for <code>RealtimeEvents.REDACTED_TRANSCRIPT</code>; each event contains the original
+<code>text</code> and the <code>redacted_text</code>. With <code>useScribe</code>, use the <code>onRedactedTranscript</code> callback or read
+<code>redactedText</code> on the matching entry in <code>committedTranscripts</code>.</p>
+<p>In microphone mode, both also accept <code>previousText</code>: text that precedes the audio, such as existing
+document content. It is sent with the first audio chunk as context for casing, punctuation, and
+sentence continuation.</p>
 <p>Set <code>transcriptEdit</code> on <code>Scribe.connect</code> to apply a natural-language instruction of up to 2,000
 characters to each committed segment. Listen for <code>RealtimeEvents.EDITED_TRANSCRIPT</code>; each event
 contains the original <code>text</code> and the <code>edited_text</code>. Transcript editing cannot be combined with
-<code>entityDetection</code> and adds a 30% premium, billed for at least 10 seconds of audio per committed
+<code>entityDetection</code> or <code>entityRedaction</code> and adds a 30% premium, billed for at least 10 seconds of audio per committed
 segment.</p>
 <h2>Manual Audio Chunking</h2>
 <p>For file uploads or custom audio sources, encode to PCM-16 and send in chunks:</p>

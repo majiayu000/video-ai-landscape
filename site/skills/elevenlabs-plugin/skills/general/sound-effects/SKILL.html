@@ -80,7 +80,7 @@
 <main class="md"><div class="meta"><div class="m-name">sound-effects</div><div class="m-desc">Generate sound effects from text descriptions using ElevenLabs. Use when creating sound effects, generating audio textures, producing ambient sounds, cinematic impacts, UI sounds, or any audio that isn&#x27;t speech. Supports looping, duration control, and prompt influence tuning.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/sound-effects/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/sound-effects/SKILL.md</a></div></div><h1>ElevenLabs Sound Effects</h1>
 <p>Generate sound effects from text descriptions — supports looping, custom duration, and prompt adherence control.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
 </blockquote>
 <h2>Quick Start</h2>
 <h3>Python</h3>
@@ -90,6 +90,7 @@ client = ElevenLabs()
 
 audio = client.text_to_sound_effects.convert(
     text=&quot;Thunder rumbling in the distance with light rain&quot;,
+    model_id=&quot;eleven_text_to_sound_v3&quot;,
 )
 
 with open(&quot;thunder.mp3&quot;, &quot;wb&quot;) as f:
@@ -103,12 +104,14 @@ import { createWriteStream } from &quot;fs&quot;;
 const client = new ElevenLabsClient();
 const audio = await client.textToSoundEffects.convert({
   text: &quot;Thunder rumbling in the distance with light rain&quot;,
+  modelId: &quot;eleven_text_to_sound_v3&quot;,
 });
 audio.pipe(createWriteStream(&quot;thunder.mp3&quot;));
 </code></pre>
 <h3>CLI</h3>
 <pre><code class="language-bash">elevenlabs text-to-sound-effects convert \
   --text &quot;Thunder rumbling in the distance with light rain&quot; \
+  --model-id eleven_text_to_sound_v3 \
   --output thunder.mp3
 </code></pre>
 <h2>Parameters</h2>
@@ -132,7 +135,7 @@ audio.pipe(createWriteStream(&quot;thunder.mp3&quot;));
 <td><code>model_id</code></td>
 <td>string</td>
 <td><code>eleven_text_to_sound_v2</code></td>
-<td>Model to use</td>
+<td>Model to use. Set <code>eleven_text_to_sound_v3</code> (SFX v3) explicitly: it follows multi-part prompts more closely, handles music and vocals better, and sounds more natural</td>
 </tr>
 <tr>
 <td><code>duration_seconds</code></td>
@@ -150,7 +153,7 @@ audio.pipe(createWriteStream(&quot;thunder.mp3&quot;));
 <td><code>loop</code></td>
 <td>boolean</td>
 <td>false</td>
-<td>Generate a seamlessly looping sound (v2 model only)</td>
+<td>Generate a seamlessly looping sound</td>
 </tr>
 </tbody>
 </table>
@@ -158,6 +161,7 @@ audio.pipe(createWriteStream(&quot;thunder.mp3&quot;));
 <pre><code class="language-python"># Looping ambient sound, 10 seconds
 audio = client.text_to_sound_effects.convert(
     text=&quot;Gentle forest ambiance with birds chirping&quot;,
+    model_id=&quot;eleven_text_to_sound_v3&quot;,
     duration_seconds=10.0,
     prompt_influence=0.5,
     loop=True,
@@ -166,6 +170,7 @@ audio = client.text_to_sound_effects.convert(
 # Short UI sound, high prompt adherence
 audio = client.text_to_sound_effects.convert(
     text=&quot;Soft notification chime&quot;,
+    model_id=&quot;eleven_text_to_sound_v3&quot;,
     duration_seconds=1.0,
     prompt_influence=0.8,
 )
@@ -198,7 +203,7 @@ audio = client.text_to_sound_effects.convert(
 </tr>
 </tbody>
 </table>
-<p>Full list: <code>mp3_22050_32</code>, <code>mp3_24000_48</code>, <code>mp3_44100_32</code>, <code>mp3_44100_64</code>, <code>mp3_44100_96</code>, <code>mp3_44100_128</code>, <code>mp3_44100_192</code>, <code>pcm_8000</code>, <code>pcm_16000</code>, <code>pcm_22050</code>, <code>pcm_24000</code>, <code>pcm_32000</code>, <code>pcm_44100</code>, <code>pcm_48000</code>, <code>ulaw_8000</code>, <code>alaw_8000</code>, <code>opus_48000_32</code>, <code>opus_48000_64</code>, <code>opus_48000_96</code>, <code>opus_48000_128</code>, <code>opus_48000_192</code>.</p>
+<p>Full list: <code>mp3_22050_32</code>, <code>mp3_24000_48</code>, <code>mp3_44100_32</code>, <code>mp3_44100_64</code>, <code>mp3_44100_96</code>, <code>mp3_44100_128</code>, <code>mp3_44100_192</code>, <code>pcm_8000</code>, <code>pcm_16000</code>, <code>pcm_22050</code>, <code>pcm_24000</code>, <code>pcm_32000</code>, <code>pcm_44100</code>, <code>pcm_48000</code>, <code>wav_8000</code>, <code>wav_16000</code>, <code>wav_22050</code>, <code>wav_24000</code>, <code>wav_32000</code>, <code>wav_44100</code>, <code>wav_48000</code>, <code>ulaw_8000</code>, <code>alaw_8000</code>, <code>opus_48000_32</code>, <code>opus_48000_64</code>, <code>opus_48000_96</code>, <code>opus_48000_128</code>, <code>opus_48000_192</code>.</p>
 <h2>Prompt Tips</h2>
 <ul>
 <li>Be specific: "Heavy rain on a tin roof" &gt; "Rain"</li>

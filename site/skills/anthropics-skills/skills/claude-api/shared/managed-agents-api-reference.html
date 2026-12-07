@@ -78,7 +78,7 @@
 <meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/managed-agents-api-reference.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Managed Agents - Endpoint Reference</h1>
-<p>All endpoints require <code>x-api-key</code> and <code>anthropic-version: 2023-06-01</code> headers. Managed Agents endpoints additionally require the <code>anthropic-beta</code> header.</p>
+<p>All endpoints require an <code>anthropic-version</code> header (for example <code>2026-10-21</code>) and an API key, sent in the <code>x-api-key</code> header or as <code>Authorization: Bearer &lt;key&gt;</code> (the SDK releases that send <code>2026-10-21</code> use Bearer). Managed Agents endpoints additionally require the <code>anthropic-beta</code> header.</p>
 <blockquote>
 <p>Most users should define agents and environments as version-controlled files synced with <code>ant apply</code> - see <code>shared/anthropic-cli.md</code>. The endpoints below are the underlying API that the CLI and SDKs drive.</p>
 </blockquote>
@@ -141,12 +141,12 @@
 <tr>
 <td>Deployments</td>
 <td><code>deployments.create</code> / <code>update</code> / <code>pause</code> / <code>unpause</code> / <code>archive</code> / <code>run</code></td>
-<td>Not yet documented - WebFetch the SDK repo (<code>shared/live-sources.md</code>)</td>
+<td>Not yet documented - fetch the SDK repo (<code>shared/live-sources.md</code>)</td>
 </tr>
 <tr>
 <td>Deployment Runs</td>
 <td><code>deployment_runs.list</code> / <code>retrieve</code> (TS: <code>deploymentRuns.*</code>)</td>
-<td>Not yet documented - WebFetch the SDK repo (<code>shared/live-sources.md</code>)</td>
+<td>Not yet documented - fetch the SDK repo (<code>shared/live-sources.md</code>)</td>
 </tr>
 <tr>
 <td>Vaults</td>
@@ -176,15 +176,15 @@
 </tbody>
 </table>
 <p><strong>Naming quirks to watch for:</strong>
-- Agents and Session Threads have <strong>no delete</strong> - only <code>archive</code>. Archive is <strong>permanent</strong>: the agent becomes read-only, new sessions cannot reference it, and there is no unarchive. Confirm with the user before archiving a production agent. Environments, Sessions, Vaults, Credentials, and Memory Stores have both <code>delete</code> and <code>archive</code>; Session Resources, Files, Skills, and Memories are <code>delete</code>-only; Memory Versions have neither - only <code>redact</code>.
+- Agents and Session Threads have <strong>no delete</strong> - only <code>archive</code>. Archive is <strong>permanent</strong>: the agent becomes read-only, new sessions cannot reference it, and there is no unarchive. Environments, Sessions, Vaults, Credentials, and Memory Stores have both <code>delete</code> and <code>archive</code>; Session Resources, Files, Skills, and Memories are <code>delete</code>-only; Memory Versions have neither - only <code>redact</code>.
 - Session resources use <code>add</code> (not <code>create</code>).
 - Go's event stream is <code>StreamEvents</code> (not <code>Stream</code>).
-- The self-hosted worker class is <code>EnvironmentWorker</code> from <code>anthropic.lib.environments</code> / <code>@anthropic-ai/sdk/helpers/beta/environments</code> / <code>anthropic-sdk-go/lib/environments</code>; <code>client.beta.environments.work.worker(...)</code> is a factory that returns the same class, alongside the <code>environments.work.poller/stats/stop</code> client methods.</p>
+- The self-hosted worker class is <code>EnvironmentWorker</code> from <code>anthropic.lib.environments</code> / <code>@anthropic-ai/sdk/helpers/beta/environments</code> / <code>anthropic-sdk-go/v2/lib/environments</code>; <code>client.beta.environments.work.worker(...)</code> is a factory that returns the same class, alongside the <code>environments.work.poller/stats/stop</code> client methods.</p>
 <p><strong>Agent shorthand:</strong> <code>agent</code> on session create accepts three forms - a bare string (<code>agent="agent_abc123"</code>, latest version), a pinned reference <code>{type: "agent", id, version}</code>, or <code>{type: "agent_with_overrides", id, version?, model?, system?, tools?, mcp_servers?, skills?}</code> to override those fields for this session only (see <code>shared/managed-agents-core.md</code> -&gt; Override agent configuration for a session).</p>
-<p><strong>Model shorthand:</strong> <code>model</code> on agent create accepts either a bare string (<code>model="claude-opus-5-5"</code> - uses <code>standard</code> speed) or the full config object, which takes <code>speed</code>, <code>effort</code>, and <code>inference_geo</code> alongside <code>id</code>: <code>{id: "claude-opus-5-5", speed: "fast"}</code>, <code>{id: "claude-opus-5-5", effort: "high"}</code>, <code>{id: "claude-opus-5-5", inference_geo: "us"}</code>. <code>effort</code> accepts a level string (<code>low</code>/<code>medium</code>/<code>high</code>/<code>xhigh</code>/<code>max</code>) or <code>{type: "&lt;level&gt;"}</code>, and in a per-session <code>model</code> override it sets the session's effort level (the agent's own <code>effort</code> isn't carried over, and a <code>model</code> override without <code>effort</code> runs at that model's default effort level). <code>inference_geo</code> (<code>"us"</code> | <code>"global"</code>) pins the geography serving the agent's model requests, and is also applied in a per-session <code>model</code> override. See <code>shared/managed-agents-core.md</code> -&gt; Effort on the agent model / Pinning inference geography. Note: <code>speed: "fast"</code> is supported on Claude Opus 5.5, Claude Opus 5, and Opus 4.8 - on the Claude API only, which includes Managed Agents but not Amazon Bedrock, Google Cloud, or Microsoft Foundry. Opus 4.7 fast mode has been removed; <code>speed: "fast"</code> on Opus 4.7 returns an error.</p>
+<p><strong>Model shorthand:</strong> <code>model</code> on agent create accepts either a bare string (<code>model="claude-opus-5-5"</code> - uses <code>standard</code> speed) or the full config object, which takes <code>speed</code>, <code>effort</code>, and <code>inference_geo</code> alongside <code>id</code>: <code>{id: "claude-opus-5-5", speed: "fast"}</code>, <code>{id: "claude-opus-5-5", effort: "high"}</code>, <code>{id: "claude-opus-5-5", inference_geo: "us"}</code>. <code>effort</code> accepts a level string (<code>low</code>/<code>medium</code>/<code>high</code>/<code>xhigh</code>/<code>max</code>) or <code>{type: "&lt;level&gt;"}</code>, and in a per-session <code>model</code> override it sets the session's effort level (the agent's own <code>effort</code> isn't carried over, and a <code>model</code> override without <code>effort</code> runs at that model's default effort level). <code>inference_geo</code> (<code>"us"</code> | <code>"global"</code>) pins the geography serving the agent's model requests, and is also applied in a per-session <code>model</code> override. See <code>shared/managed-agents-core.md</code> -&gt; Effort on the agent model / Pinning inference geography. Note: in Managed Agents, <code>speed: "fast"</code> works on Claude Opus 5.5 (Claude API and Claude Models on Google Cloud (Anthropic managed)) and Claude Opus 5 (Claude API only); for Messages API requests and other platforms, see SKILL.md -&gt; Fast Mode. Opus 4.7 and Opus 4.8 fast mode have been removed; <code>speed: "fast"</code> on either returns an error.</p>
 <hr />
 <h2>Agents</h2>
-<p><strong>Step one of every flow.</strong> Sessions require a pre-created agent - there is no inline agent config under <code>managed-agents-2026-04-01</code>.</p>
+<p><strong>Step one of every flow.</strong> Sessions require a pre-created agent.</p>
 <table>
 <thead>
 <tr>
@@ -513,7 +513,7 @@
 </tbody>
 </table>
 <h2>Deployment Runs</h2>
-<p>Each trigger attempt (scheduled or manual) writes a <code>deployment_run</code> record (<code>drun_</code> IDs) carrying either the created <code>session_id</code> or an <code>error.type</code> (<code>environment_archived</code>, <code>agent_archived</code>, <code>vault_not_found</code>, <code>session_rate_limited</code>, <code>service_unavailable</code>).</p>
+<p>Each trigger attempt (scheduled or manual) writes a <code>deployment_run</code> record (<code>drun_</code> IDs) carrying either the created <code>session_id</code> or an <code>error.type</code> (for example <code>environment_archived_error</code>, <code>agent_archived_error</code>, <code>vault_not_found_error</code>, <code>session_rate_limited_error</code>).</p>
 <table>
 <thead>
 <tr>
@@ -690,7 +690,7 @@
 <td><code>POST</code></td>
 <td><code>/v1/memory_stores/{memory_store_id}/archive</code></td>
 <td>ArchiveMemoryStore</td>
-<td>Archive store. Makes it <strong>read-only</strong>; existing sessions continue, new sessions cannot reference it. No unarchive.</td>
+<td>Archive store. An archived store can't be attached to new sessions or written to; API reads, deletes, and redaction still work. No unarchive. See <code>shared/managed-agents-memory.md</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -725,7 +725,7 @@
 <td>Read one memory (defaults to <code>view="full"</code>)</td>
 </tr>
 <tr>
-<td><code>PATCH</code></td>
+<td><code>POST</code></td>
 <td><code>/v1/memory_stores/{memory_store_id}/memories/{memory_id}</code></td>
 <td>UpdateMemory</td>
 <td>Change <code>content</code>, <code>path</code>, or both by ID; optional <code>precondition</code></td>
@@ -877,7 +877,7 @@
 <hr />
 <h2>Request/Response Schema Quick Reference</h2>
 <h3>CreateAgent Request Body</h3>
-<p><strong>Always start here.</strong> <code>model</code>, <code>system</code>, <code>tools</code>, <code>mcp_servers</code>, <code>skills</code> are top-level fields on this object - they do NOT go on the session.</p>
+<p><strong>Always start here.</strong> <code>model</code>, <code>system</code>, <code>tools</code>, <code>mcp_servers</code>, <code>skills</code> are top-level fields on this object.</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;string (required, 1-256 chars)&quot;,
   &quot;model&quot;: &quot;claude-opus-5-5 (required - bare string, or {id, speed?, effort?, inference_geo?} object)&quot;,
@@ -905,12 +905,16 @@
     }
   ],
   &quot;multiagent&quot;: {
-    &quot;type&quot;: &quot;coordinator&quot;,
-    &quot;agents&quot;: [
-      &quot;agent_abc123&quot;,
-      { &quot;type&quot;: &quot;agent&quot;, &quot;id&quot;: &quot;agent_def456&quot;, &quot;version&quot;: 4 },
-      { &quot;type&quot;: &quot;self&quot; }
-    ]
+    &quot;type&quot;: &quot;multiagent_20261001&quot;,
+    &quot;subagents&quot;: {
+      &quot;type&quot;: &quot;enabled&quot;,
+      &quot;predefined_agents&quot;: [
+        &quot;agent_abc123&quot;,
+        { &quot;type&quot;: &quot;agent&quot;, &quot;id&quot;: &quot;agent_def456&quot;, &quot;version&quot;: 4 },
+        { &quot;type&quot;: &quot;self&quot; }
+      ]
+    },
+    &quot;workflows&quot;: { &quot;type&quot;: &quot;enabled&quot; }
   },
   &quot;metadata&quot;: {
     &quot;key&quot;: &quot;value (max 16 pairs, keys &lt;=64 chars, values &lt;=512 chars)&quot;
@@ -918,7 +922,7 @@
 }
 </code></pre>
 <blockquote>
-<p>Limits: <code>tools</code> max 128, <code>skills</code> max 20, <code>mcp_servers</code> max 20 (unique names). <code>multiagent.agents</code> 1-20 entries (string ID | <code>{type:"agent",id,version?}</code> | <code>{type:"self"}</code> | <code>{type:"advisor",model}</code>, at most one advisor) - see <code>shared/managed-agents-multiagent.md</code>. <code>multiagent</code> can instead be <code>{type:"multiagent_20261001", workflows?, subagents?, advisor?}</code>, each member <code>{type:"enabled"}</code> or <code>{type:"disabled"}</code>; enabled <code>workflows</code> and <code>subagents</code> each take optional <code>predefined_agents</code> (up to 20, same entry forms minus advisor) and <code>inline_agents</code> (<code>{type:"enabled"}</code> or <code>{type:"disabled"}</code>, default enabled; disabled with an empty list is a 400), enabled <code>advisor</code> requires <code>model</code>; <code>workflows</code> and <code>subagents</code> default to enabled, <code>advisor</code> to disabled (§ Dynamic workflows).</p>
+<p>Limits: <code>tools</code> max 256, <code>skills</code> max 500, <code>mcp_servers</code> max 20 (unique names). <code>multiagent</code> is <code>{type:"multiagent_20261001", workflows?, subagents?, advisor?}</code> - see <code>shared/managed-agents-multiagent.md</code> (an existing agent can have the older <code>coordinator</code> type: § Declare the roster on the coordinator -&gt; Moving off the <code>coordinator</code> type). Each member is <code>{type:"enabled"}</code> or <code>{type:"disabled"}</code>; enabled <code>workflows</code> and <code>subagents</code> each take optional <code>predefined_agents</code> (up to 20 entries: string ID | <code>{type:"agent",id,version?}</code> | <code>{type:"self"}</code>) and <code>inline_agents</code> (<code>{type:"enabled"}</code> or <code>{type:"disabled"}</code>, default enabled; disabled with an empty list is a 400), enabled <code>advisor</code> requires <code>model</code>; <code>workflows</code> and <code>subagents</code> default to enabled, <code>advisor</code> to disabled (§ Dynamic workflows).</p>
 </blockquote>
 <h3>CreateSession Request Body</h3>
 <pre><code class="language-json">{
@@ -1001,7 +1005,7 @@
 }
 </code></pre>
 <blockquote>
-<p><code>system.message</code> events (append system-level context for this turn and later ones) use the same envelope with <code>type: "system.message"</code> - supported on Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5 (not Claude Sonnet 5), checked against the agent's <em>primary</em> model only; see <code>shared/managed-agents-events.md</code> § Adding system context mid-session.</p>
+<p><code>system.message</code> events (append system-level context for this turn and later ones) use the same envelope with <code>type: "system.message"</code> - supported on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5 (not Claude Sonnet 5), checked against the agent's <em>primary</em> model only; see <code>shared/managed-agents-events.md</code> § Adding system context mid-session.</p>
 </blockquote>
 <h3>Define Outcome Event</h3>
 <pre><code class="language-json">{
@@ -1066,8 +1070,8 @@
 </tr>
 <tr>
 <td>409</td>
-<td><code>invalid_request_error</code></td>
-<td>The request conflicts with the resource's current state (e.g., sending to an archived session)</td>
+<td><code>conflict_error</code></td>
+<td>The request conflicts with the resource's current state (e.g., updating an agent with a stale <code>version</code>)</td>
 </tr>
 <tr>
 <td>413</td>
@@ -1091,7 +1095,7 @@
 </tr>
 </tbody>
 </table>
-<p>Note that <code>409 Conflict</code> carries <code>error.type: "invalid_request_error"</code> (there is no separate <code>conflict_error</code> type); inspect both the HTTP status and the <code>message</code> to distinguish conflicts from other invalid requests.</p>
+<p>Detect a conflict by HTTP status 409, never by <code>message</code>, whose text can change.</p>
 <hr />
 <h2>Pagination</h2>
 <p>Most Managed Agents list endpoints use the <code>page</code> / <code>next_page</code> cursor scheme:</p>

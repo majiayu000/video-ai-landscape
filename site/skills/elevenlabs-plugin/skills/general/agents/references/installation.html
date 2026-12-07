@@ -97,9 +97,9 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/elevenlabs/cli/releases
 <p>Set <code>ELEVENLABS_API_KEY</code> in your environment — the CLI picks it up automatically:</p>
 <pre><code class="language-bash">export ELEVENLABS_API_KEY=&quot;your-api-key&quot;
 </code></pre>
-<p>Or authenticate with OAuth, which stores credentials in the OS keyring:</p>
+<p>Or authenticate with OAuth, which stores credentials in the OS keyring (<code>onboard init</code> already did this when the user approved in the browser):</p>
 <pre><code class="language-bash">elevenlabs auth login          # Authenticate with OAuth
-elevenlabs auth whoami         # Verify current login status
+elevenlabs auth status         # Verify current login status
 elevenlabs auth logout         # Remove stored credentials
 </code></pre>
 <h3>Quick Start</h3>
@@ -175,13 +175,13 @@ elevenlabs agents create \
   --json '{&quot;name&quot;: &quot;My Agent&quot;, &quot;conversation_config&quot;: {&quot;agent&quot;: {&quot;prompt&quot;: {&quot;prompt&quot;: &quot;You are helpful.&quot;, &quot;llm&quot;: &quot;gemini-2.0-flash&quot;}}, &quot;tts&quot;: {&quot;voice_id&quot;: &quot;JBFqnCBsd6RMkjVDRZzb&quot;}}}'
 </code></pre>
 <h2>Getting an API Key</h2>
+<p>Run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder and follow what it prints: it signs the user in and stores a key for the project. For an existing key that stopped working or was issued by an administrator, use the <code>setup-api-key</code> skill. To do it by hand instead:</p>
 <ol>
 <li>Sign up at <a href="https://elevenlabs.io">elevenlabs.io</a></li>
 <li>Go to <a href="https://elevenlabs.io/app/settings/api-keys">API Keys</a></li>
 <li>Click <strong>Create API Key</strong></li>
 <li>Copy and store securely</li>
 </ol>
-<p>Or use the <code>setup-api-key</code> skill for guided setup.</p>
 <h2>Environment Variables</h2>
 <table>
 <thead>

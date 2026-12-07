@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>onboarding · ElevenLabs 插件</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="onboarding · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/onboarding/SKILL">
+<meta property="og:type" content="website">
+<meta property="og:title" content="onboarding · ElevenLabs 插件">
+<meta property="og:description" content="onboarding · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/onboarding/SKILL">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="onboarding · ElevenLabs 插件">
+<meta name="twitter:description" content="onboarding · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/elevenlabs-plugin/">elevenlabs-plugin</a><span class="crumb">/</span><span class="crumb">skills/general/onboarding/SKILL.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><div class="meta"><div class="m-name">onboarding</div><div class="m-desc">Add ElevenLabs to a project from scratch. Use when the user wants to start using ElevenLabs, add text to speech, speech to text, voice agents, real-time voice for their own agent runtime (Speech Engine), sound effects, music, voice changing, voice isolation, or dubbing to their app, or get set up with an ElevenLabs account or API key for the first time. Handles sign-in, API key creation, SDK install and a test request end to end; the user leaves the conversation once, to approve a browser page. Not for fixing a key that stopped working or placing one an administrator issued (use setup-api-key).</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/onboarding/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/onboarding/SKILL.md</a></div></div><h1>ElevenLabs Onboarding</h1>
+<p>The ElevenLabs CLI runs the whole setup and tells you each step. From the
+folder of the app that will use the key (in a monorepo, that app's folder),
+run:</p>
+<pre><code class="language-bash">npx -y @elevenlabs/cli@latest onboard init
+</code></pre>
+<p>Every <code>onboard</code> command prints JSON. Act on it, and keep going until <code>next</code>
+is <code>done</code>:</p>
+<ul>
+<li><code>next</code>: what to do now, spelled out in <code>instruction</code>.</li>
+<li><code>run</code>: the exact next command. Run it as given.</li>
+<li><code>say</code>: what to tell the user. Tell them as written.</li>
+<li><code>details</code>: facts for the next step, such as how the app loads the key and
+  the SDK install command.</li>
+<li><code>rules</code>: rules for the whole setup. Follow them.</li>
+</ul>
+<p>What each <code>next</code> means:</p>
+<ul>
+<li><code>run</code>: run <code>run</code>.</li>
+<li><code>wait</code>: the approval page is open. Show <code>say</code> (it has the link), then run
+  <code>run</code> again right away, without ending your turn. Whenever you give the
+  user the link, copy it whole, exactly as printed: a shortened link doesn't
+  work.</li>
+<li><code>ask_what_to_build</code>: tell the user <code>say</code>, which asks what they want to
+  build or whether to just add the SDK, and wait for their answer before
+  writing any code. Ask it even if they said earlier, and don't pick a product
+  for them. Once they answer, run <code>run</code>.</li>
+<li><code>write_code</code>: write what they asked for, as <code>instruction</code> says: the SDK
+  alone, or the integration, with the skill that fits from
+  <code>details.fetch_skills</code> when there is one. If it needs something made in
+  ElevenLabs first, like an agent, make it yourself with the key (load the
+  env file in the command, never print it), not a script for the user to run.
+  Load the key the way <code>details.load_key</code> says, then run <code>run</code>.</li>
+<li><code>load_key</code>: the code already uses the SDK, so there is nothing to build.
+  Make sure the app loads the key the way <code>details.load_key</code> says, change
+  nothing else, then run <code>run</code>.</li>
+<li><code>fix</code>: do what <code>say</code> describes, then run <code>run</code>. If it needs the user's
+  shell, settings or secrets, ask them instead, as for <code>ask_user</code>.</li>
+<li><code>ask_user</code>: ask the user what <code>say</code> says and wait for their answer, then
+  run <code>run</code>, unless they said no.</li>
+<li><code>offer_test</code>: say what you set up and anything the user still has to do
+  themselves, like installing the packages you added. Then end your reply
+  with the question in <code>say</code>. Run <code>run</code> only if they say yes.</li>
+<li><code>done</code>: tell the user <code>say</code>, then anything they still have to do
+  themselves, in one or two concrete steps.</li>
+</ul>
+<h2>Rules</h2>
+<ul>
+<li>Never open, print or <code>cat</code> the env file; <code>onboard check</code> verifies it.</li>
+<li>Never ask for an API key in chat, and never accept one pasted there. If one
+  appears, tell the user to rotate it on the API keys page.</li>
+<li>Never put the key in code; the SDK reads <code>ELEVENLABS_API_KEY</code>.</li>
+<li>Never run <code>git clean</code> or delete untracked files: the key is in one.</li>
+<li>Don't write or change any code until a reply's <code>next</code> is <code>write_code</code> or
+  <code>load_key</code>.</li>
+<li>Put anything you download only to read, like a package or an archive, in a
+  temp folder, never in the project.</li>
+<li>Don't run the app (or its start script) or make speech to try it until the
+  user says yes to the test request. API calls that what they asked for
+  needs, like creating an agent, are fine. Once the code is written, run
+  <code>onboard check</code> before you finish: it verifies the key and the code.</li>
+</ul>
+<h2>No npx</h2>
+<p>If <code>npx</code> isn't available (Node.js isn't installed), install the CLI (or
+update it if it's already installed: <code>brew upgrade elevenlabs</code>, or run the
+installer again), then run <code>elevenlabs onboard init</code> instead. Everything after
+that is the same.</p>
+<ul>
+<li>macOS or Linux: <code>brew install elevenlabs/tap/elevenlabs</code>, or
+  <code>curl --proto '=https' --tlsv1.2 -LsSf https://github.com/elevenlabs/cli/releases/latest/download/elevenlabs-cli-installer.sh | sh</code></li>
+<li>Windows: <code>powershell -ExecutionPolicy ByPass -c "irm https://github.com/elevenlabs/cli/releases/latest/download/elevenlabs-cli-installer.ps1 | iex"</code></li>
+</ul>
+<p>If <code>elevenlabs</code> isn't found after the installer ran, use
+<code>~/.cargo/bin/elevenlabs</code> in its place, here and in every <code>run</code> the CLI gives.</p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

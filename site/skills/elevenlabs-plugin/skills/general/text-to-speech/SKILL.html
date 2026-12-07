@@ -80,7 +80,7 @@
 <main class="md"><div class="meta"><div class="m-name">text-to-speech</div><div class="m-desc">Convert text to speech using ElevenLabs voice AI. Use when generating audio from text, creating voiceovers, building voice apps, or synthesizing speech in 90+ languages.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/text-to-speech/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/text-to-speech/SKILL.md</a></div></div><h1>ElevenLabs Text-to-Speech</h1>
 <p>Generate natural speech from text - supports 90+ languages, multiple models for quality vs latency tradeoffs. Examples default to <code>eleven_v4</code>, the latest and highest-quality model.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
 </blockquote>
 <h2>Quick Start</h2>
 <h3>Python</h3>
@@ -179,11 +179,12 @@ Readable.fromWeb(audio).pipe(createWriteStream(&quot;output.mp3&quot;));
 <p><strong>Popular voices:</strong>
 - <code>JBFqnCBsd6RMkjVDRZzb</code> - George (male, narrative)
 - <code>EXAVITQu4vr4xnSDxMaL</code> - Sarah (female, soft)
-- <code>onwK4e9ZLuTAKqWW03F9</code> - Daniel (male, authoritative)
-- <code>XB0fDUnXU5powFXDhCwa</code> - Charlotte (female, conversational)</p>
+- <code>onwK4e9ZLuTAKqWW03F9</code> - Daniel (male, authoritative)</p>
+<p><strong>Pick a voice the account's plan can use.</strong> Free plans can use pre-made voices through the API, but not Voice Library voices: those fail with a <code>402</code> (<code>paid_plan_required</code>). Use George unless the user asks for something else. Do not use a voice ID from memory. Tutorials still use voices that have since been retired (Rachel, Charlotte, Josh and others), and those fail the same way on a free plan. To choose another voice, list the pre-made ones:</p>
 <pre><code class="language-python">voices = client.voices.get_all()
 for voice in voices.voices:
-    print(f&quot;{voice.voice_id}: {voice.name}&quot;)
+    if voice.category == &quot;premade&quot;:
+        print(f&quot;{voice.voice_id}: {voice.name}&quot;)
 </code></pre>
 <h2>Voice Settings</h2>
 <p>Fine-tune how the voice sounds:</p>
@@ -229,6 +230,68 @@ audio = client.text_to_speech.convert(
     apply_text_normalization=&quot;on&quot;
 )
 </code></pre>
+<h2>Audio Effects</h2>
+<p>Use <code>audio_effects</code> to process the generated audio with a filter preset, perceived distance, a reverb environment, a looped background noise bed, and stereo panning. Effects do not change the cost of a request.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Range</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter_preset_id</code></td>
+<td>Catalog ID</td>
+<td>Filter that colors the voice, such as <code>phone</code> or <code>old_radio</code></td>
+</tr>
+<tr>
+<td><code>distance</code></td>
+<td>0-1 (default 0)</td>
+<td>How far the speaker sounds from the microphone</td>
+</tr>
+<tr>
+<td><code>environment_id</code></td>
+<td>Catalog ID</td>
+<td>Reverb environment, such as <code>small_room</code> or <code>hall</code></td>
+</tr>
+<tr>
+<td><code>send_level</code></td>
+<td>0-1 (default 1)</td>
+<td>How much of the voice feeds the reverb; 0 turns reverb off</td>
+</tr>
+<tr>
+<td><code>background_noise_id</code></td>
+<td>Catalog ID</td>
+<td>Background noise looped under the voice, such as <code>cafe</code> or <code>keyboard</code></td>
+</tr>
+<tr>
+<td><code>pan</code></td>
+<td>-1 to 1 (default 0)</td>
+<td>Stereo position of the voice, from hard left to hard right</td>
+</tr>
+</tbody>
+</table>
+<p>List valid filter preset, environment, and background noise IDs with the catalog endpoint (<code>GET /v1/audio-effects/catalog</code>):</p>
+<pre><code class="language-python">from elevenlabs import EffectsSpecInput
+
+catalog = client.audio_effects.get_catalog()
+for environment in catalog.environments:
+    print(f&quot;{environment.environment_id}: {environment.name}&quot;)
+
+audio = client.text_to_speech.convert(
+    text=&quot;Welcome to the concert hall.&quot;,
+    voice_id=&quot;JBFqnCBsd6RMkjVDRZzb&quot;,
+    model_id=&quot;eleven_v4&quot;,
+    audio_effects=EffectsSpecInput(
+        environment_id=&quot;hall&quot;,
+        distance=0.3,
+        pan=-0.5,
+    )
+)
+</code></pre>
+<p>Reverb and non-zero <code>pan</code> produce stereo audio and are rejected for <code>ulaw_*</code>, <code>alaw_*</code>, and <code>pcm_*</code> output formats. Unknown effect IDs return a 404 error.</p>
 <h2>Request Stitching</h2>
 <p>When generating long audio in multiple requests, the audio can have pops, unnatural pauses, or tone shifts at the boundaries. Request stitching solves this by letting each request know what comes before/after it:</p>
 <pre><code class="language-python"># First request

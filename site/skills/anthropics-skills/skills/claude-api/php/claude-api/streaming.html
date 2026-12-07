@@ -80,7 +80,7 @@
 <main class="md"><h1>Streaming - PHP</h1>
 <h2>Streaming</h2>
 <blockquote>
-<p><strong>Requires SDK v0.5.0+.</strong> v0.4.0 and earlier used a single <code>$params</code> array; calling with named parameters throws <code>Unknown named parameter $model</code>. Upgrade: <code>composer require "anthropic-ai/sdk:^0.7"</code></p>
+<p><strong>Requires SDK v0.5.0+.</strong> v0.4.0 and earlier used a single <code>$params</code> array; calling with named parameters throws <code>Unknown named parameter $model</code>. Upgrade: <code>composer require "anthropic-ai/sdk"</code></p>
 </blockquote>
 <pre><code class="language-php">use Anthropic\Messages\RawContentBlockDeltaEvent;
 use Anthropic\Messages\TextDelta;
@@ -98,6 +98,38 @@ foreach ($stream as $event) {
         echo $event-&gt;delta-&gt;text;
     }
 }
+</code></pre>
+<h3>Tool input and final usage</h3>
+<p>Tool input arrives as JSON fragments in <code>$event-&gt;delta-&gt;partialJSON</code> (<code>JSON</code> in capitals; any other spelling throws), and can't be parsed until its block ends. Usage in <code>RawMessageDeltaEvent</code> is a running total, so read the last value and don't add them up. <code>MessageAccumulator</code> does both for you, and <code>$message-&gt;content</code> then holds parsed input:</p>
+<pre><code class="language-php">use Anthropic\Lib\Streaming\MessageAccumulator;
+use Anthropic\Messages\InputJSONDelta;
+use Anthropic\Messages\RawContentBlockDeltaEvent;
+use Anthropic\Messages\RawContentBlockStartEvent;
+use Anthropic\Messages\RawContentBlockStopEvent;
+use Anthropic\Messages\ToolUseBlock;
+
+$stream = $client-&gt;messages-&gt;createStream(
+    model: 'claude-opus-5-5',
+    maxTokens: 64000,
+    tools: $tools,
+    messages: [['role' =&gt; 'user', 'content' =&gt; 'Check the stock level of item A-100']],
+);
+
+$accumulator = MessageAccumulator::forMessages();  // for -&gt;beta-&gt;messages: forBetaMessages(), and import the Beta-prefixed versions of these classes from Anthropic\Beta\Messages
+$json = [];
+foreach ($stream as $event) {
+    $accumulator-&gt;accumulate($event);
+    if ($event instanceof RawContentBlockStartEvent &amp;&amp; $event-&gt;contentBlock instanceof ToolUseBlock) {
+        $json[$event-&gt;index] = '';
+    } elseif ($event instanceof RawContentBlockDeltaEvent &amp;&amp; $event-&gt;delta instanceof InputJSONDelta &amp;&amp; isset($json[$event-&gt;index])) {
+        $json[$event-&gt;index] .= $event-&gt;delta-&gt;partialJSON;
+    } elseif ($event instanceof RawContentBlockStopEvent &amp;&amp; isset($json[$event-&gt;index])) {
+        print_r(json_decode($json[$event-&gt;index], true));  // the block is complete
+    }
+}
+
+$message = $accumulator-&gt;message();
+echo $message-&gt;usage-&gt;outputTokens, &quot;\n&quot;;
 </code></pre>
 <hr /></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>

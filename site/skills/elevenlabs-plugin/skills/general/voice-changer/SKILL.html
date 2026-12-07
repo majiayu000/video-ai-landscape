@@ -78,9 +78,9 @@
 <meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/elevenlabs-plugin/">elevenlabs-plugin</a><span class="crumb">/</span><span class="crumb">skills/general/voice-changer/SKILL.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><div class="meta"><div class="m-name">voice-changer</div><div class="m-desc">Transform the voice in an audio recording into a different target voice while preserving emotion, timing, and delivery using the ElevenLabs Voice Changer (speech-to-speech) API. Use when converting one voice to another, changing the speaker/narrator of an existing recording, dubbing a voice-over in a different voice, creating character voices from a scratch performance, anonymizing a speaker, or any &quot;voice conversion / voice transfer / speech-to-speech&quot; task. Make sure to use this skill whenever the user mentions voice changing, voice conversion, speech-to-speech, swapping a voice in audio, re-voicing a clip, or applying a different voice to an existing recording — even if they don&#x27;t explicitly say &quot;voice changer&quot;. Do not use this skill to create or clone a new voice from a voice sample — that is voice cloning (IVC/PVC), a separate feature; this skill only converts an existing recording into an existing voice_id.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/voice-changer/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/voice-changer/SKILL.md</a></div></div><h1>ElevenLabs Voice Changer</h1>
-<p>Transform the voice in an audio recording into a different target voice. Voice Changer (previously called Speech-to-Speech — the API endpoint and SDK methods still use the <code>speech_to_speech</code> / <code>speechToSpeech</code> name) keeps the original performance — emotion, pacing, intonation, breaths, whispers, laughs, cries — and only swaps who is speaking.</p>
+<p>Transform the voice in an audio recording into a different target voice. Voice Changer (previously called Speech-to-Speech — the REST endpoints are <code>POST /v1/voice-changer/{voice_id}</code> and <code>/v1/voice-changer/{voice_id}/stream</code>, while the SDK methods and CLI command still use the <code>speech_to_speech</code> / <code>speechToSpeech</code> / <code>speech-to-speech</code> name) keeps the original performance — emotion, pacing, intonation, breaths, whispers, laughs, cries — and only swaps who is speaking.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
 </blockquote>
 <h2>Key Facts</h2>
 <ul>
@@ -228,12 +228,11 @@ audioStream.pipe(createWriteStream(&quot;converted.mp3&quot;));
 <h3>Languages (<code>eleven_multilingual_sts_v2</code>)</h3>
 <p>English (US, UK, AU, CA), Japanese, Chinese, German, Hindi, French (FR, CA), Korean, Portuguese (BR, PT), Italian, Spanish (ES, MX), Indonesian, Dutch, Turkish, Filipino, Polish, Swedish, Bulgarian, Romanian, Arabic (SA, AE), Czech, Greek, Finnish, Croatian, Malay, Slovak, Danish, Tamil, Ukrainian, Russian.</p>
 <h2>Target Voices</h2>
-<p>Use any voice ID from pre-made voices, your cloned voices, or the voice library.</p>
+<p>Use any voice ID from pre-made voices, your cloned voices, or the voice library. Free plans can use pre-made voices through the API, but not Voice Library voices: those fail with a <code>402</code> (<code>paid_plan_required</code>). Do not use a voice ID from memory, since tutorials still use voices that have since been retired.</p>
 <p><strong>Popular voices:</strong>
 - <code>JBFqnCBsd6RMkjVDRZzb</code> — George (male, narrative)
 - <code>EXAVITQu4vr4xnSDxMaL</code> — Sarah (female, soft)
-- <code>onwK4e9ZLuTAKqWW03F9</code> — Daniel (male, authoritative)
-- <code>XB0fDUnXU5powFXDhCwa</code> — Charlotte (female, conversational)</p>
+- <code>onwK4e9ZLuTAKqWW03F9</code> — Daniel (male, authoritative)</p>
 <pre><code class="language-python">voices = client.voices.get_all()
 for voice in voices.voices:
     print(f&quot;{voice.voice_id}: {voice.name}&quot;)

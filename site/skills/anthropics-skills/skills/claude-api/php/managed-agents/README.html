@@ -79,12 +79,13 @@
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/php/managed-agents/README.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Managed Agents - PHP</h1>
 <blockquote>
-<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for PHP. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the PHP SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
+<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for PHP. If you need a class, method, namespace, field, or behavior that isn't shown, fetch the PHP SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
 <p><strong>Agents are persistent - create once, reference by ID.</strong> Store the agent ID returned by <code>$client-&gt;beta-&gt;agents-&gt;create</code> and pass it to every subsequent <code>-&gt;sessions-&gt;create</code>; do not call <code>agents-&gt;create</code> in the request path. <strong>Recommended:</strong> define agents and environments as version-controlled files synced with <code>ant apply</code> - see <code>shared/anthropic-cli.md</code> (its live-docs URL is in <code>shared/live-sources.md</code>). The CLI owns the control plane (create/update); your code owns the data plane (sessions with the stored ID). The examples below show in-code creation for when you must provision programmatically; in production the create call belongs in setup, not in the request path.</p>
 </blockquote>
 <h2>Installation</h2>
 <pre><code class="language-bash">composer require &quot;anthropic-ai/sdk&quot; &quot;guzzlehttp/guzzle:^7&quot;
 </code></pre>
+<p>The examples on this page need PHP SDK 1.0.0+; earlier versions require a <code>type:</code> argument on most <code>::with()</code> calls.</p>
 <h2>Client Initialization</h2>
 <pre><code class="language-php">use Anthropic\Client;
 
@@ -105,10 +106,10 @@ echo &quot;Environment ID: {$environment-&gt;id}\n&quot;; // env_...
 <hr />
 <h2>Create an Agent (required first step)</h2>
 <blockquote>
-<p>Warning: <strong>There is no inline agent config.</strong> <code>model</code>/<code>system</code>/<code>tools</code> live on the agent object, not the session. Always start with <code>$client-&gt;beta-&gt;agents-&gt;create()</code> - the session takes either <code>agent: $agent-&gt;id</code> or the typed <code>BetaManagedAgentsAgentParams::with(type: 'agent', id: $agent-&gt;id, version: $agent-&gt;version)</code>.</p>
+<p>Warning: <strong>A session needs an agent that already exists.</strong> <code>model</code>/<code>system</code>/<code>tools</code> are set on the agent object; a session can override them for that session only, with the <code>agent_with_overrides</code> form of <code>agent</code> (<code>shared/managed-agents-core.md</code> § Override agent configuration for a session). Always start with <code>$client-&gt;beta-&gt;agents-&gt;create()</code> - the session takes <code>agent: $agent-&gt;id</code> or the typed <code>BetaManagedAgentsAgentParams::with(id: $agent-&gt;id, version: $agent-&gt;version)</code>.</p>
 </blockquote>
 <h3>Minimal</h3>
-<p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy (PHP SDK 0.48.0+), under which a call can pause for your approval - the event loop under Stream Events answers it. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
+<p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy, under which a call can pause for your approval - the event loop under Stream Events answers it. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
 <pre><code class="language-php">use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolset20260401Params;
 use Anthropic\Beta\Agents\BetaManagedAgentsAgentToolsetDefaultConfigParams;
 use Anthropic\Beta\Agents\BetaManagedAgentsAutoPolicy;
@@ -122,7 +123,6 @@ $agent = $client-&gt;beta-&gt;agents-&gt;create(
     system: 'You are a helpful coding assistant.',
     tools: [
         BetaManagedAgentsAgentToolset20260401Params::with(
-            type: 'agent_toolset_20260401',
             defaultConfig: BetaManagedAgentsAgentToolsetDefaultConfigParams::with(
                 permissionPolicy: BetaManagedAgentsAutoPolicy::with(),
             ),
@@ -144,7 +144,7 @@ echo &quot;Session ID: {$session-&gt;id}\n&quot;;
 echo &quot;Trace: https://platform.claude.com/workspaces/default/sessions/{$session-&gt;id}\n&quot;; // swap 'default' for your workspace ID if the API key is not in the Default workspace
 </code></pre>
 <h3>Updating an Agent</h3>
-<p>Updates create new versions; the agent object is immutable per version.</p>
+<p>An update that changes the agent creates a new version; the agent object is immutable per version.</p>
 <pre><code class="language-php">$updatedAgent = $client-&gt;beta-&gt;agents-&gt;update(
     $agent-&gt;id,
     version: $agent-&gt;version,
@@ -174,7 +174,7 @@ echo &quot;Archived at: {$archived-&gt;archivedAt-&gt;format(DateTimeInterface::
 );
 </code></pre>
 <blockquote>
-<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> (or concurrently with) sending the message. The stream only delivers events that occur after it opens - stream-after-send means early events arrive buffered in one batch. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
+<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> sending the message. The stream only delivers events that occur after it opens. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
 </blockquote>
 <hr />
 <h2>Stream Events (SSE)</h2>
@@ -219,7 +219,6 @@ foreach ($stream as $event) {
                     // you write approve(): ask a person or apply your own rule; deny when unattended
                     result: approve($event) ? 'allow' : 'deny',
                     toolUseID: $event-&gt;id,
-                    type: 'user.tool_confirmation',
                 ),
             ],
         );
@@ -281,7 +280,7 @@ $stream-&gt;close();
 <hr />
 <h2>Upload a File</h2>
 <blockquote>
-<p>Note: <strong>PHP file upload:</strong> The PHP SDK's beta managed-agents file upload binding is not shown in the apps source examples; the canonical PHP example uses raw cURL against <code>POST /v1/files</code>. If your codebase prefers the SDK, WebFetch the <code>anthropic-ai/sdk</code> PHP repository for the latest binding before writing code.</p>
+<p>Note: <strong>PHP file upload:</strong> The PHP SDK's beta managed-agents file upload binding is not shown in the apps source examples; the canonical PHP example uses raw cURL against <code>POST /v1/files</code>. If your codebase prefers the SDK, fetch the <code>anthropic-ai/sdk</code> PHP repository for the latest binding before writing code.</p>
 </blockquote>
 <pre><code class="language-php">use Anthropic\Beta\Sessions\BetaManagedAgentsFileResourceParams;
 
@@ -293,7 +292,7 @@ curl_setopt_array($ch, [
     CURLOPT_POST =&gt; true,
     CURLOPT_HTTPHEADER =&gt; [
         'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
-        'anthropic-version: 2023-06-01',
+        'anthropic-version: 2026-10-21',
         'anthropic-beta: files-api-2025-04-14',
     ],
     CURLOPT_POSTFIELDS =&gt; ['file' =&gt; new CURLFile($csvPath, 'text/csv', 'data.csv')],
@@ -307,7 +306,6 @@ $session = $client-&gt;beta-&gt;sessions-&gt;create(
     environmentID: $environment-&gt;id,
     resources: [
         BetaManagedAgentsFileResourceParams::with(
-            type: 'file',
             fileID: $file-&gt;id,
             mountPath: '/data.csv',
         ),
@@ -375,14 +373,12 @@ $agent = $client-&gt;beta-&gt;agents-&gt;create(
     model: 'claude-opus-5-5',
     mcpServers: [
         BetaManagedAgentsURLMCPServerParams::with(
-            type: 'url',
             name: 'github',
             url: 'https://api.githubcopilot.com/mcp/',
         ),
     ],
     tools: [
         BetaManagedAgentsAgentToolset20260401Params::with(
-            type: 'agent_toolset_20260401',
             defaultConfig: BetaManagedAgentsAgentToolsetDefaultConfigParams::with(
                 permissionPolicy: BetaManagedAgentsAutoPolicy::with(),
             ),
@@ -392,7 +388,6 @@ $agent = $client-&gt;beta-&gt;agents-&gt;create(
             ],
         ),
         BetaManagedAgentsMCPToolsetParams::with(
-            type: 'mcp_toolset',
             mcpServerName: 'github',
         ),
     ],
@@ -401,7 +396,6 @@ $agent = $client-&gt;beta-&gt;agents-&gt;create(
 // Session attaches vault(s) containing credentials for those MCP server URLs
 $session = $client-&gt;beta-&gt;sessions-&gt;create(
     agent: BetaManagedAgentsAgentParams::with(
-        type: 'agent',
         id: $agent-&gt;id,
         version: $agent-&gt;version,
     ),

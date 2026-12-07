@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>message-threads · Anthropic 官方参照</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="message-threads · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/message-threads">
+<meta property="og:type" content="website">
+<meta property="og:title" content="message-threads · Anthropic 官方参照">
+<meta property="og:description" content="message-threads · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/message-threads">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="message-threads · Anthropic 官方参照">
+<meta name="twitter:description" content="message-threads · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/message-threads.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Message Threads (beta)</h1>
+<p>A message thread lets the Messages API keep a conversation on the server for a short time, so that each later request sends only the new messages instead of the whole conversation. It is one new request field, <code>thread</code>, on the ordinary <code>POST /v1/messages</code>; the response is the usual message. Beta header: <code>message-threads-2026-08-12</code>, on <strong>every</strong> request of a thread. Availability: <code>shared/platform-availability.md</code>. Full docs: the Message Threads row in <code>shared/live-sources.md</code>.</p>
+<p><strong>Not Managed Agents session threads.</strong> "Thread" in <code>shared/managed-agents-*.md</code> means a session thread inside a Managed Agents session - a different feature with its own endpoints. Message threads exist only on the Messages API, and there is no API to list, read, or delete one.</p>
+<h2>When to use it</h2>
+<p>Use a thread in long multi-turn loops - an agent's tool loop, a long chat - where every turn would otherwise upload, validate and tokenize the whole conversation again. With a thread, requests stay small and time to first token stays lower and steadier as the conversation grows (for when a thread does and doesn't shorten the wait, see the Message threads entry in <code>shared/latency-optimization/levers.md</code>). Threads do not change pricing or rate limits, and they do <strong>not</strong> cache anything for you: you choose the cache breakpoints as without a thread (see Prompt caching below for the limits that differ).</p>
+<h2>The request shapes</h2>
+<ul>
+<li><strong>Create</strong> - the first request, as you would send it without a thread (full <code>messages</code>, <code>system</code>, <code>tools</code>), plus <code>"thread": {"type": "create"}</code>. The API stores the conversation, including Claude's reply, under the response <code>id</code>.</li>
+<li><strong>Continue</strong> - only the messages since the previous response, plus <code>"thread": {"type": "continue", "previous_message_id": "&lt;previous response id&gt;"}</code>. Leave <code>system</code> and <code>tools</code> out: sending either, even as <code>null</code>, is a 400. Continue from the <strong>latest</strong> response <code>id</code>; each <code>id</code> can be continued once, and a thread is append-only.</li>
+<li><strong>Replay</strong> - a thread is best-effort. It expires 5 minutes after its last request, and the API deletes it no more than 1 hour after its last use. Each response that the API stores restarts the 5 minutes. When the API can't continue it, the continue request returns a 404 with <code>error.details.error_code: "thread_not_found"</code> and doesn't say why. Causes include:</li>
+<li>the thread expired;</li>
+<li>the API didn't store the previous turn (for example, a fallback model wrote it, or it ended in a tool call cut off by <code>max_tokens</code>);</li>
+<li>the new messages add something the stored conversation can't take (for example, the first image in a conversation that had none);</li>
+<li>the request comes from a different organization, workspace, user or service account than the one that created the thread. Use the same API key and workspace throughout, and on Claude Platform on AWS the same IAM role or user.</li>
+</ul>
+<p>To recover, send the full conversation from <strong>your own copy</strong> in a new create request, with <code>system</code> and <code>tools</code>, and continue from that response's <code>id</code>. Check <code>error_code</code> first: a 404 for an unknown model is not a thread error. If a continue request returns <code>thread_not_found</code> again right after a replay, the API may be unable to store that conversation (a very large one, for example): send it without <code>thread</code>.</p>
+<p>Your application stays the source of truth: keep every message yourself and build the replay path from the start, because no response says whether the API stored that turn. The new messages on a continue request usually start with a <code>user</code> message - your next turn, or the <code>tool_result</code> blocks answering the previous response's <code>tool_use</code>. Keep Claude's replies in your own copy, but never send a message the thread already has: a continue request that starts with the previous response (as stateless code would send it) returns an error.</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system</code>, <code>tools</code></td>
+<td>Create request only (with any <code>cache_control</code> on them).</td>
+</tr>
+<tr>
+<td><code>model</code>, <code>tool_choice</code>, <code>thinking</code>, <code>mcp_servers</code> (except each server's authorization token), <code>context_management</code>, <code>output_config</code>, the <code>skills</code> in <code>container</code>, top-level <code>cache_control</code>, the set of <code>anthropic-beta</code> values</td>
+<td>Fixed fields: same value on every request; a change is a 400 <code>thread_fingerprint_mismatch</code> naming the fields. To change one, start a new thread (create request with the full conversation).</td>
+</tr>
+<tr>
+<td><code>max_tokens</code>, <code>stop_sequences</code>, <code>stream</code>, <code>metadata</code>, <code>service_tier</code>, and other fields not listed here (but see <code>fallbacks</code> under Edge cases)</td>
+<td>Can change each turn.</td>
+</tr>
+</tbody>
+</table>
+<p>The API does not store MCP server URLs or tokens, or the container <code>id</code>: send <code>mcp_servers</code> and <code>container</code> on every request that uses them.</p>
+<p>To change <code>system</code> or <code>tools</code>, start a new thread: send the full conversation in a create request with the new values. On Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Sonnet 5.5, and Claude Haiku 5.5, that change makes the <code>thinking</code> and <code>redacted_thinking</code> blocks already in the conversation invalid, and the create request can return a 400. To avoid it, leave every <code>thinking</code> and <code>redacted_thinking</code> block out of the conversation you send. The model then answers without that earlier reasoning. See the Preserved thinking page: <code>https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md</code>.</p>
+<h2>Use the SDK thread helper</h2>
+<p>Prefer the SDK helper over sending <code>thread</code> yourself. It adds the beta header, creates the thread on the first turn, leaves <code>system</code> and <code>tools</code> out of continue requests, keeps the full conversation in memory, and replays it once on <code>thread_not_found</code>, <code>thread_already_continued</code> or <code>thread_continue_in_flight</code>. It keeps the conversation only in memory; if the conversation must outlive the process, keep your own copy. Only these SDK releases or later have the helper, the <code>thread</code> request parameter and the tool runner's <code>thread</code> option: Python <code>anthropic</code> 2.2.0, TypeScript <code>@anthropic-ai/sdk</code> 1.2.0, Go <code>github.com/anthropics/anthropic-sdk-go/v2</code> v2.2.0, Java 3.2.0, C# <code>Anthropic</code> 13.2.0, PHP 1.2.0, Ruby 2.2.0. If the installed SDK has no thread helper, ask the user before upgrading it (an upgrade across a major version or to a new API version goes through this skill's <code>upgrade</code> or <code>api-version</code> subcommand).</p>
+<pre><code class="language-python">import anthropic
+
+client = anthropic.Anthropic()
+
+# Creating the helper sends no request.
+thread = client.beta.messages.thread(
+    model=&quot;claude-opus-5-5&quot;,
+    max_tokens=16000,
+    cache_control={&quot;type&quot;: &quot;ephemeral&quot;},  # optional: cache each turn
+    system=&quot;You are a support agent for Acme. Keep replies short.&quot;,
+    unsupported_request_behavior=&quot;continue_unthreaded&quot;,  # if the API refuses threads (for example, for an organization with HIPAA readiness enabled), send without thread
+)
+
+thread.send({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi! I have a question about an order.&quot;})  # creates the thread
+reply = thread.send({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;How long does standard shipping take?&quot;})  # continues it
+
+for block in reply.content:
+    if block.type == &quot;text&quot;:
+        print(block.text)
+</code></pre>
+<pre><code class="language-typescript">import Anthropic from &quot;@anthropic-ai/sdk&quot;;
+
+const client = new Anthropic();
+
+const thread = client.beta.messages.thread({
+  model: &quot;claude-opus-5-5&quot;,
+  max_tokens: 16000,
+  cache_control: { type: &quot;ephemeral&quot; },
+  system: &quot;You are a support agent for Acme. Keep replies short.&quot;,
+  unsupportedRequestBehavior: &quot;continue_unthreaded&quot;,
+});
+
+await thread.send({ role: &quot;user&quot;, content: &quot;Hi! I have a question about an order.&quot; });
+const reply = await thread.send({ role: &quot;user&quot;, content: &quot;How long does standard shipping take?&quot; });
+</code></pre>
+<p>Other SDKs (same behavior): C# <code>client.Beta.Messages.Thread(new ThreadCreateParams { ..., Messages = [] })</code> (an extension method in <code>Anthropic.Helpers.Beta</code>; <code>Messages</code> is required) then <code>await thread.Send(...)</code>; Go <code>client.Beta.Messages.NewThread(anthropic.BetaMessageThreadCreateParams{...})</code> then <code>thread.Send(ctx, anthropic.BetaMessageThreadSendParams{...})</code>; Java <code>client.beta().messages().thread(ThreadCreateParams.builder()...build())</code> then <code>thread.send("...")</code>; PHP <code>$client-&gt;beta-&gt;messages-&gt;thread(...)</code> then <code>$thread-&gt;send([...])</code>; Ruby <code>client.beta.messages.thread(...)</code> then <code>thread.send_message({...})</code>. More helper methods (streaming a turn, <code>append</code>, <code>update</code>, <code>fork</code>, <code>params</code>, a tool runner on the thread, structured output) are in the docs page's "How the SDK helper behaves" section.</p>
+<p>What the helper leaves to you: it does not retry a dropped stream (call its send method with no messages to re-send the interrupted turn). When you stream a turn, read the stream to its end or close it, so the thread is free for the next turn. By default, <code>thread_fingerprint_mismatch</code> and <code>thread_unsupported_request</code> errors reach your code. Created with <code>continue_unthreaded</code>, as in the samples above (spelling per language on the docs page), the helper answers a <code>thread_unsupported_request</code> by sending that turn and every later one without <code>thread</code>. It does the same when a continue request right after a replay returns <code>thread_not_found</code> again (a conversation the API can't store); without the setting, such a conversation is replayed in full on every turn. Once a thread has a response, the helper refuses a turn that changes <code>system</code> or <code>tools</code>: start a new thread from its params, or fork it and update the fork before its first turn. Both send the whole conversation in a new create request, so the note on thinking blocks above applies: to leave those blocks out, start from the params with them removed from <code>messages</code>, because a fork keeps them.</p>
+<p><strong>Tool runner.</strong> In SDK releases that ship the thread helper, the beta tool runner uses a thread by default on platforms that support threads. Its thread uses <code>continue_unthreaded</code>: after a <code>thread_unsupported_request</code> error it re-sends that turn, and every later turn, without <code>thread</code>. On a thread, <code>system</code> and <code>tools</code> can't change between turns; if your code changes them mid-run, create a new runner (a new thread) for the change, or turn the thread off when you create the runner (Python <code>tool_runner(..., thread=False)</code>, TypeScript <code>toolRunner({ ..., thread: false })</code>; other languages on the docs page). If the conversation carries over, the note on thinking blocks above applies.</p>
+<h2>Sending <code>thread</code> yourself</h2>
+<p>With an SDK's ordinary <code>create</code>, put the beta in <code>betas</code> (with cURL, send the <code>anthropic-beta</code> header) and send <code>thread</code> on each request. Your code keeps the history and replays it:</p>
+<pre><code class="language-python">import anthropic
+from anthropic.types.beta import BetaMessage, BetaMessageParam
+
+client = anthropic.Anthropic()
+SYSTEM = &quot;You are a support agent for Acme. Keep replies short.&quot;
+history: list[BetaMessageParam] = []  # your own copy of the whole conversation
+previous_id: str | None = None
+replayed = False  # the last reply came from a replay
+threaded = True  # False once this conversation can't use a thread
+
+
+def error_code(e: anthropic.APIStatusError) -&gt; object:
+    body = e.body if isinstance(e.body, dict) else {}
+    return ((body.get(&quot;error&quot;) or {}).get(&quot;details&quot;) or {}).get(&quot;error_code&quot;)
+
+
+def send(new_messages: list[BetaMessageParam]) -&gt; BetaMessage:
+    global previous_id, replayed, threaded
+    reply = None
+    if threaded and previous_id is not None:
+        try:
+            reply = client.beta.messages.create(
+                model=&quot;claude-opus-5-5&quot;, max_tokens=16000, cache_control={&quot;type&quot;: &quot;ephemeral&quot;},  # same fixed fields as the create request
+                messages=new_messages,  # only the new messages; no system or tools
+                thread={&quot;type&quot;: &quot;continue&quot;, &quot;previous_message_id&quot;: previous_id},
+                betas=[&quot;message-threads-2026-08-12&quot;],
+            )
+            replayed = False
+        except anthropic.APIStatusError as e:  # the thread can't be continued: replay, or go without one, below
+            code = error_code(e)
+            if code == &quot;thread_unsupported_request&quot; or (code == &quot;thread_not_found&quot; and replayed):
+                threaded = False
+            elif code not in (&quot;thread_not_found&quot;, &quot;thread_already_continued&quot;, &quot;thread_continue_in_flight&quot;):
+                raise
+    if reply is None and threaded:  # first turn, or replay: the full conversation in a new thread
+        try:
+            reply = client.beta.messages.create(
+                model=&quot;claude-opus-5-5&quot;, max_tokens=16000, cache_control={&quot;type&quot;: &quot;ephemeral&quot;},
+                system=SYSTEM,
+                messages=history + new_messages,
+                thread={&quot;type&quot;: &quot;create&quot;},
+                betas=[&quot;message-threads-2026-08-12&quot;],
+            )
+            replayed = previous_id is not None
+        except anthropic.APIStatusError as e:
+            if error_code(e) != &quot;thread_unsupported_request&quot;:
+                raise
+            threaded = False
+    if reply is None:  # no thread for this conversation: send all of it on every turn
+        reply = client.beta.messages.create(
+            model=&quot;claude-opus-5-5&quot;, max_tokens=16000, cache_control={&quot;type&quot;: &quot;ephemeral&quot;},
+            system=SYSTEM,
+            messages=history + new_messages,
+        )
+    if reply.stop_reason == &quot;refusal&quot;:  # don't continue this thread. Next turn, leave out or rephrase new_messages
+        # (a pending tool_use still needs a tool_result)
+        previous_id = None
+        return reply
+    history.extend(new_messages)  # record the turn only once it succeeded
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply.content})
+    previous_id = reply.id
+    return reply
+
+
+send([{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi! I have a question about an order.&quot;}])
+reply = send([{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;How long does standard shipping take?&quot;}])
+</code></pre>
+<h2>Edge cases</h2>
+<ul>
+<li><strong>Streaming</strong> - the response <code>id</code> arrives in <code>message_start</code>, but continue from it only after <code>message_stop</code> (a continue request sent earlier can return a 404). If a continue stream drops before <code>message_stop</code>, send the same continue request again; on <code>thread_already_continued</code> or <code>thread_continue_in_flight</code>, replay.</li>
+<li><strong><code>pause_turn</code></strong> - resume with a continue request from that response's <code>id</code> and <code>"messages": []</code>; on a 404, replay including the paused response. Don't send a new <code>user</code> message while paused.</li>
+<li><strong>Refusal</strong> (<code>stop_reason: "refusal"</code>) - don't continue the thread; start a new one that leaves out or rephrases the turn that led to it. The helper does this, and so does the loop above.</li>
+<li><strong>Server-side <code>fallbacks</code></strong> - on the Claude API, send <code>fallbacks</code> on every request of a thread or on none (its value may change; adding or dropping it is a 400 <code>thread_fingerprint_mismatch</code>). A thread keeps one model, so a response with a <code>fallback_message</code> entry in <code>usage.iterations</code> is not stored: send the full conversation (that response and your next message) in a new create request, keeping the server-side fallback beta header. The helper does this. To stay on the fallback model instead, start a new thread with <code>model</code> set to the model in that <code>fallback_message</code> entry and without <code>fallbacks</code>.</li>
+<li><strong>Prompt caching</strong> - to cache each turn, send a top-level <code>cache_control</code> on every request; it is a fixed field. The API applies it to the last cacheable block of each request's <code>messages</code>, and nothing is cached until the full conversation, together with <code>system</code> and <code>tools</code>, reaches the minimum cacheable length. A request with <code>thread</code> can carry at most 4 <code>cache_control</code> breakpoints: the top-level one counts, and the create request's <code>system</code> and <code>tools</code> breakpoints count again on every continue request (a fifth returns a 400 <code>thread_unsupported_request</code>). You can't move or remove a breakpoint once sent. If you put breakpoints on message blocks yourself, strip them from earlier messages when you replay and keep one on the last block.</li>
+<li><strong>Compacting a conversation</strong> - a thread is append-only, so you can't replace its earlier turns with a summary. To compact a conversation, start a new thread from the summary: write the summary in your code, and send it as an ordinary message in a new create request, with <code>system</code> and <code>tools</code>.</li>
+</ul>
+<h2>Errors and unsupported features</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th><code>error_code</code></th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>404</td>
+<td><code>thread_not_found</code></td>
+<td>Replay the full conversation in a new create request.</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>thread_fingerprint_mismatch</code></td>
+<td>Keep fixed fields the same, or start a new thread.</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>thread_already_continued</code></td>
+<td>Continue from the latest response <code>id</code>; replay if you never received it.</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>thread_continue_in_flight</code></td>
+<td>Wait for the other request and continue from its <code>id</code>, or replay.</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>thread_unsupported_request</code></td>
+<td><code>error.details.unsupported</code> names the feature when present; remove it or send without <code>thread</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>These errors come before the model runs: no tokens are used and the thread is unchanged. Some thread 400s carry no <code>error_code</code>, such as a continue request without <code>previous_message_id</code> or with <code>system</code> or <code>tools</code>. Threads don't support Message Batches, token counting (count the full conversation with <code>system</code> and <code>tools</code> instead), compaction, context editing (except <code>clear_thinking_20251015</code> with <code>keep: "all"</code>), or organizations with HIPAA readiness or Inference hooks enabled. Compaction on demand is not available with threads: a request with <code>thread</code> returns a 400 if it sets the <code>compaction</code> parameter, or if it sends a <code>compaction</code> block with the <code>compact-2026-09-04</code> beta header. To compact, see "Compacting a conversation" under Edge cases. Treat an <code>unsupported</code> value you don't recognize as "send without <code>thread</code>".</p>
+<p>Message threads are not ZDR eligible. Using this feature does not affect your use of other ZDR eligible features. The API holds a thread in memory, encrypted under a server-managed key, never writes it to durable storage, and deletes it no more than 1 hour after its last use. A thread holds files by reference, so keep every file the conversation uses available.</p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

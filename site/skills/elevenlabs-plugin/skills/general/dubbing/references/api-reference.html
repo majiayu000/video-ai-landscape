@@ -442,7 +442,7 @@
 </table>
 <h3>Get a language</h3>
 <p><code>GET /v1/dubbing/project/{project_id}/language/{language_id}</code></p>
-<p>Once <code>completed</code>, <code>outputs</code> carries a signed, time-limited download URL (valid ~1 hour; re-fetch the language for a fresh URL):</p>
+<p>Once <code>completed</code>, <code>outputs</code> carries signed, time-limited download URLs (valid ~1 hour; re-fetch the language for a fresh URL): <code>lossless_audio</code> for the dubbed audio and <code>subtitles</code> for the translated lines as WebVTT subtitles timed to the source speech (<code>null</code> when none are available):</p>
 <pre><code class="language-json">{
   &quot;language_id&quot;: &quot;lang_1001kwkyxp0je6ktn4knsfrasx5s&quot;,
   &quot;project_id&quot;: &quot;proj_1601kwkyxp0hfzvtmyxwqxx6mcy3&quot;,
@@ -450,7 +450,8 @@
   &quot;status&quot;: &quot;completed&quot;,
   &quot;model_id&quot;: &quot;dubbing_v2&quot;,
   &quot;outputs&quot;: {
-    &quot;lossless_audio&quot;: &quot;https://storage.googleapis.com/eleven-dubbing/.../output.wav?X-Goog-Signature=...&quot;
+    &quot;lossless_audio&quot;: &quot;https://storage.googleapis.com/eleven-dubbing/.../output.wav?X-Goog-Signature=...&quot;,
+    &quot;subtitles&quot;: &quot;&lt;signed WebVTT URL&gt;&quot;
   },
   &quot;revision&quot;: 0,
   &quot;output_revision&quot;: 0,

@@ -24,41 +24,52 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/SKILL</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/batches</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/content-and-headers</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/csharp/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/curl/examples</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/curl/managed-agents</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/README</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/batches</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/go/managed-agents/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/README</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/batches</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/java/managed-agents/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/batches</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/client-options</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/managed-agents/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/batches</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/sdk-upgrade</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/python/managed-agents/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/ruby/claude-api/README</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/ruby/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/ruby/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/ruby/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/ruby/managed-agents/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/admin-api</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/agent-design</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/anthropic-cli</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/api-version-migration</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/claude-platform-on-aws</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/cost-optimization</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/error-codes</loc></url>
@@ -67,6 +78,12 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/evals/eval-audit</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/evals/eval-hillclimb</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/evals/report/SCHEMA</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/google-cloud-anthropic-managed</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/harness-audit</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization/levers</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization/measuring</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization/search</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/live-sources</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-api-reference</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-client-patterns</loc></url>
@@ -84,21 +101,22 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/contract-tracker</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/data-analyst</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/deep-researcher</loc></url>
-  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/explainer-video-maker</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/field-monitor</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/incident-commander</loc></url>
-  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/performance-tuner</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/sprint-retro-facilitator</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/stock-watchlist-scanner</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/structured-extractor</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/support-agent</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/support-to-eng-escalator</loc></url>
-  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/watchlist-scanner</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-quickstarts/video-explainer-maker</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-scheduled-deployments</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-self-hosted-sandboxes</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-tools</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/managed-agents-webhooks</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/message-threads</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/model-migration</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/models</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/platform-availability</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/preserved-thinking-migration/causes</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/preserved-thinking-migration</loc></url>
@@ -106,9 +124,11 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/prompt-caching</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/token-counting</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/tool-use-concepts</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/vision-coordinates</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/batches</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/files-api</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/opentelemetry</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/streaming</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/claude-api/tool-use</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/typescript/managed-agents/README</loc></url>
@@ -232,6 +252,7 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/atlascloud-skills/skills/universal-video-prompt-skill/references/verifiability</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/atlascloud-skills/skills/universal-video-prompt-skill/references/verifiability.zh-CN</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/atlascloud-skills/skills/universal-video-prompt-skill/references/workflow.zh-CN</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/INSTALL</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/README</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/architect/commands/thermo-nuclear-agent-triage-burndown</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/architect/reference/README</loc></url>
@@ -287,6 +308,10 @@
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/music/SKILL</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/music/references/api_reference</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/music/references/installation</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/onboarding/SKILL</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/realtime/SKILL</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/realtime/references/browser-audio</loc></url>
+  <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/realtime/references/session-config</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/setup-api-key/SKILL</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/sound-effects/SKILL</loc></url>
   <url><loc>https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/sound-effects/references/installation</loc></url>

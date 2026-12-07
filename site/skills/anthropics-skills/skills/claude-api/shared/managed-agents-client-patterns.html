@@ -177,7 +177,7 @@ for await (const event of stream) {
 <hr />
 <h2>6. Post-idle status-write race</h2>
 <p>The SSE stream emits <code>session.status_idle</code> slightly before the session's queryable status reflects it. Clients that break on idle and immediately call <code>sessions.delete()</code> or <code>sessions.archive()</code> will intermittently 400 with "cannot delete/archive while running."</p>
-<p>Poll before cleanup:</p>
+<p>If the user asked you to delete or archive the session, poll first:</p>
 <pre><code class="language-ts">let s
 for (let i = 0; i &lt; 10; i++) {
   s = await client.beta.sessions.retrieve(session.id)
@@ -188,6 +188,7 @@ if (s?.status !== 'running') {
   await client.beta.sessions.archive(session.id)
 } // else: still running after 2s - don't archive, let it settle or escalate
 </code></pre>
+<p>While a workflow run is open, the status is not enough: an archive or a delete might return a 400 even when the session is <code>idle</code>, and an archive that succeeds ends the run. Before either, ask the agent to stop its runs, or wait until each run has ended (<code>shared/managed-agents-multiagent.md</code> § While a run is open).</p>
 <hr />
 <h2>7. Stream-first, then send</h2>
 <p>Always open the stream <strong>before</strong> sending the kickoff event. Otherwise the agent may process the event and emit the first events before your consumer is attached, and you'll miss them.</p>
@@ -197,7 +198,6 @@ await client.beta.sessions.events.send(session.id, {
 })
 for await (const event of stream) { /* ... */ }
 </code></pre>
-<p>The <code>Promise.all([stream, send])</code> shape works too, but stream-first is simpler and has the same effect - the stream starts buffering the moment it's opened.</p>
 <hr />
 <h2>8. File-mount gotchas</h2>
 <p><strong>The mounted resource has a different <code>file_id</code> than the file you uploaded.</strong> Session creation makes a session-scoped copy.</p>
@@ -209,7 +209,7 @@ const session = await client.beta.sessions.create({
 })
 // session.resources[0].file_id !== uploaded.id  &lt;- different IDs
 </code></pre>
-<p>Delete the original via <code>files.delete(uploaded.id)</code>; the session-scoped copy is garbage-collected with the session. <code>mount_path</code> must be absolute - see <code>shared/managed-agents-environments.md</code>.</p>
+<p>The original stays until you delete it (<code>files.delete(uploaded.id)</code>); the session-scoped copy is garbage-collected with the session. <code>mount_path</code> must be absolute - see <code>shared/managed-agents-environments.md</code>.</p>
 <hr />
 <h2>9. Secrets for non-MCP APIs and CLIs - keep them host-side via custom tools</h2>
 <p><strong>Problem:</strong> you want the agent to call a third-party API or run a CLI that needs a secret (API key, token, service-account credential), but you can't or don't want to hand the secret to a vault.</p>

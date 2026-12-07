@@ -469,6 +469,12 @@ When users want to go somewhere, use navigate_to.&quot;&quot;&quot;,
 <td><code>false</code></td>
 <td>Whether the tool returns data to the agent</td>
 </tr>
+<tr>
+<td><code>response_timeout_secs</code></td>
+<td>int</td>
+<td><code>20</code></td>
+<td>Seconds to wait for the client to respond (1-120), or <code>-1</code> to wait indefinitely. <code>-1</code> requires <code>expects_response</code></td>
+</tr>
 </tbody>
 </table>
 <h3>Client Tool Return Values</h3>

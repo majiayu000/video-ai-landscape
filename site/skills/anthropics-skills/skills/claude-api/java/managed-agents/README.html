@@ -79,13 +79,14 @@
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/java/managed-agents/README.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Managed Agents - Java</h1>
 <blockquote>
-<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Java. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the Java SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
+<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Java. If you need a class, method, namespace, field, or behavior that isn't shown, fetch the Java SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
 <p><strong>Agents are persistent - create once, reference by ID.</strong> Store the agent ID returned by <code>client.beta().agents().create</code> and pass it to every subsequent <code>client.beta().sessions().create</code>; do not call <code>agents().create</code> in the request path. <strong>Recommended:</strong> define agents and environments as version-controlled files synced with <code>ant apply</code> - see <code>shared/anthropic-cli.md</code> (its live-docs URL is in <code>shared/live-sources.md</code>). The CLI owns the control plane (create/update); your code owns the data plane (sessions with the stored ID). The examples below show in-code creation for when you must provision programmatically; in production the create call belongs in setup, not in the request path.</p>
 </blockquote>
 <h2>Installation</h2>
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;com.anthropic&lt;/groupId&gt;
     &lt;artifactId&gt;anthropic-java&lt;/artifactId&gt;
+    &lt;version&gt;3.16.0&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
 <h2>Client Initialization</h2>
@@ -114,7 +115,7 @@ System.out.println(&quot;Environment ID: &quot; + environment.id()); // env_...
 <hr />
 <h2>Create an Agent (required first step)</h2>
 <blockquote>
-<p>Warning: <strong>There is no inline agent config.</strong> Model, system, and tools live on the agent object, not the session. Always start with <code>client.beta().agents().create()</code> - the session takes either <code>.agent(agent.id())</code> or the typed <code>BetaManagedAgentsAgentParams.builder()...build()</code>.</p>
+<p>Warning: <strong>A session needs an agent that already exists.</strong> Model, system, and tools are set on the agent object; a session can override them for that session only, with the <code>agent_with_overrides</code> form of <code>agent</code> (<code>shared/managed-agents-core.md</code> § Override agent configuration for a session). Always start with <code>client.beta().agents().create()</code> - the session takes <code>.agent(agent.id())</code> or the typed <code>BetaManagedAgentsAgentParams.builder()...build()</code>.</p>
 </blockquote>
 <h3>Minimal</h3>
 <p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy (Java SDK 2.63.0+), under which a call can pause for your approval - the event loop under Stream Events answers it. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
@@ -122,6 +123,7 @@ System.out.println(&quot;Environment ID: &quot; + environment.id()); // env_...
 import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolset20260401Params;
 import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolsetDefaultConfigParams;
 import com.anthropic.models.beta.agents.BetaManagedAgentsAutoPolicy;
+import com.anthropic.models.beta.agents.BetaManagedAgentsModel;
 import com.anthropic.models.beta.agents.BetaManagedAgentsWebFetchToolConfigParams;
 import com.anthropic.models.beta.agents.BetaManagedAgentsWebSearchToolConfigParams;
 import com.anthropic.models.beta.sessions.BetaManagedAgentsAgentParams;
@@ -130,10 +132,9 @@ import com.anthropic.models.beta.sessions.SessionCreateParams;
 // 1. Create the agent (reusable, versioned)
 var agent = client.beta().agents().create(AgentCreateParams.builder()
     .name(&quot;Coding Assistant&quot;)
-    .model(&quot;claude-opus-5-5&quot;)
+    .model(BetaManagedAgentsModel.of(&quot;claude-opus-5-5&quot;))
     .system(&quot;You are a helpful coding assistant.&quot;)
     .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
-        .type(BetaManagedAgentsAgentToolset20260401Params.Type.AGENT_TOOLSET_20260401)
         .defaultConfig(BetaManagedAgentsAgentToolsetDefaultConfigParams.builder()
             .permissionPolicy(BetaManagedAgentsAutoPolicy.builder().build())
             .build())
@@ -145,7 +146,6 @@ var agent = client.beta().agents().create(AgentCreateParams.builder()
 // 2. Start a session
 var session = client.beta().sessions().create(SessionCreateParams.builder()
     .agent(BetaManagedAgentsAgentParams.builder()
-        .type(BetaManagedAgentsAgentParams.Type.AGENT)
         .id(agent.id())
         .version(agent.version())
         .build())
@@ -156,7 +156,7 @@ System.out.println(&quot;Session ID: &quot; + session.id());
 System.out.println(&quot;Trace: https://platform.claude.com/workspaces/default/sessions/&quot; + session.id()); // swap 'default' for your workspace ID if the API key is not in the Default workspace
 </code></pre>
 <h3>Updating an Agent</h3>
-<p>Updates create new versions; the agent object is immutable per version.</p>
+<p>An update that changes the agent creates a new version; the agent object is immutable per version.</p>
 <pre><code class="language-java">import com.anthropic.models.beta.agents.AgentUpdateParams;
 
 var updatedAgent = client.beta().agents().update(agent.id(), AgentUpdateParams.builder()
@@ -181,19 +181,17 @@ import com.anthropic.models.beta.sessions.events.EventSendParams;
 
 client.beta().sessions().events().send(session.id(), EventSendParams.builder()
     .addEvent(BetaManagedAgentsUserMessageEventParams.builder()
-        .type(BetaManagedAgentsUserMessageEventParams.Type.USER_MESSAGE)
         .addTextContent(&quot;Review the auth module&quot;)
         .build())
     .build());
 </code></pre>
 <blockquote>
-<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> (or concurrently with) sending the message. The stream only delivers events that occur after it opens - stream-after-send means early events arrive buffered in one batch. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
+<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> sending the message. The stream only delivers events that occur after it opens. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
 </blockquote>
 <hr />
 <h2>Stream Events (SSE)</h2>
 <pre><code class="language-java">import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentEvaluatedPermission;
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserToolConfirmationEventParams;
-import com.anthropic.models.beta.sessions.events.StreamEvents;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 
@@ -201,7 +199,6 @@ import java.util.function.BiConsumer;
 BiConsumer&lt;String, Boolean&gt; confirm = (toolUseId, allow) -&gt;
     client.beta().sessions().events().send(session.id(), EventSendParams.builder()
         .addEvent(BetaManagedAgentsUserToolConfirmationEventParams.builder()
-            .type(BetaManagedAgentsUserToolConfirmationEventParams.Type.USER_TOOL_CONFIRMATION)
             .toolUseId(toolUseId)
             .result(allow
                 ? BetaManagedAgentsUserToolConfirmationEventParams.Result.ALLOW
@@ -214,14 +211,14 @@ var ask = Optional.of(BetaManagedAgentsAgentEvaluatedPermission.ASK);
 try (var stream = client.beta().sessions().events().streamStreaming(session.id())) {
     client.beta().sessions().events().send(session.id(), EventSendParams.builder()
         .addEvent(BetaManagedAgentsUserMessageEventParams.builder()
-            .type(BetaManagedAgentsUserMessageEventParams.Type.USER_MESSAGE)
             .addTextContent(&quot;Summarize the repo README&quot;)
             .build())
         .build());
 
-    for (var event : (Iterable&lt;StreamEvents&gt;) stream.stream()::iterator) {
+    // Iterating the stream directly needs Java SDK 3.3.0+
+    for (var event : stream) {
         if (event.isAgentMessage()) {
-            event.asAgentMessage().content().forEach(block -&gt; System.out.print(block.text()));
+            event.asAgentMessage().content().forEach(block -&gt; block.text().ifPresent(textBlock -&gt; System.out.print(textBlock.text())));
         } else if (event.isAgentToolUse()) {
             var call = event.asAgentToolUse();
             System.out.println(&quot;\n[Using tool: &quot; + call.name() + &quot;]&quot;);
@@ -256,11 +253,11 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
     }
 
     // Tail live events, skipping anything already seen
-    for (var event : (Iterable&lt;StreamEvents&gt;) stream.stream()::iterator) {
+    for (var event : stream) {
         Optional&lt;Map&lt;String, JsonValue&gt;&gt; obj = event._json().orElseThrow().asObject();
         if (!seenEventIds.add(obj.orElseThrow().get(&quot;id&quot;).asStringOrThrow())) continue;
         if (event.isAgentMessage()) {
-            event.asAgentMessage().content().forEach(block -&gt; System.out.print(block.text()));
+            event.asAgentMessage().content().forEach(block -&gt; block.text().ifPresent(textBlock -&gt; System.out.print(textBlock.text())));
         } else if (event.isSessionStatusIdle()) {
             // requires_action: answer the paused call as under Stream Events, then keep streaming
             if (!event.asSessionStatusIdle().stopReason().isRequiresAction()) break;
@@ -297,7 +294,6 @@ var session = client.beta().sessions().create(SessionCreateParams.builder()
     .agent(agent.id())
     .environmentId(environment.id())
     .addResource(BetaManagedAgentsFileResourceParams.builder()
-        .type(BetaManagedAgentsFileResourceParams.Type.FILE)
         .fileId(file.id())
         .mountPath(&quot;/data.csv&quot;)
         .build())
@@ -310,7 +306,6 @@ import com.anthropic.models.beta.sessions.resources.ResourceDeleteParams;
 // Attach an additional file to an open session
 var resource = client.beta().sessions().resources().add(session.id(), ResourceAddParams.builder()
     .betaManagedAgentsFileResourceParams(BetaManagedAgentsFileResourceParams.builder()
-        .type(BetaManagedAgentsFileResourceParams.Type.FILE)
         .fileId(file.id())
         .build())
     .build());
@@ -321,10 +316,10 @@ var listed = client.beta().sessions().resources().list(session.id());
 for (var entry : listed.data()) {
     if (entry.isFile()) {
         var fileResource = entry.asFile();
-        System.out.println(fileResource.id() + &quot; &quot; + fileResource.type());
+        System.out.println(fileResource.id() + &quot; &quot; + fileResource._type());
     } else if (entry.isGitHubRepository()) {
         var repoResource = entry.asGitHubRepository();
-        System.out.println(repoResource.id() + &quot; &quot; + repoResource.type());
+        System.out.println(repoResource.id() + &quot; &quot; + repoResource._type());
     }
 }
 
@@ -363,14 +358,12 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsUrlMcpServerParams;
 // Agent declares MCP server (no auth here - auth goes in a vault)
 var agent = client.beta().agents().create(AgentCreateParams.builder()
     .name(&quot;GitHub Assistant&quot;)
-    .model(&quot;claude-opus-5-5&quot;)
+    .model(BetaManagedAgentsModel.of(&quot;claude-opus-5-5&quot;))
     .addMcpServer(BetaManagedAgentsUrlMcpServerParams.builder()
-        .type(BetaManagedAgentsUrlMcpServerParams.Type.URL)
         .name(&quot;github&quot;)
         .url(&quot;https://api.githubcopilot.com/mcp/&quot;)
         .build())
     .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
-        .type(BetaManagedAgentsAgentToolset20260401Params.Type.AGENT_TOOLSET_20260401)
         .defaultConfig(BetaManagedAgentsAgentToolsetDefaultConfigParams.builder()
             .permissionPolicy(BetaManagedAgentsAutoPolicy.builder().build())
             .build())
@@ -378,7 +371,6 @@ var agent = client.beta().agents().create(AgentCreateParams.builder()
         .addConfig(BetaManagedAgentsWebSearchToolConfigParams.builder().enabled(false).build())
         .build())
     .addTool(BetaManagedAgentsMcpToolsetParams.builder()
-        .type(BetaManagedAgentsMcpToolsetParams.Type.MCP_TOOLSET)
         .mcpServerName(&quot;github&quot;)
         .build())
     .build());
@@ -386,7 +378,6 @@ var agent = client.beta().agents().create(AgentCreateParams.builder()
 // Session attaches vault(s) containing credentials for those MCP server URLs
 var session = client.beta().sessions().create(SessionCreateParams.builder()
     .agent(BetaManagedAgentsAgentParams.builder()
-        .type(BetaManagedAgentsAgentParams.Type.AGENT)
         .id(agent.id())
         .version(agent.version())
         .build())
@@ -421,7 +412,6 @@ var credential = client.beta().vaults().credentials().create(vault.id(),
     CredentialCreateParams.builder()
         .displayName(&quot;Alice's Slack&quot;)
         .auth(BetaManagedAgentsMcpOAuthCreateParams.builder()
-            .type(BetaManagedAgentsMcpOAuthCreateParams.Type.MCP_OAUTH)
             .mcpServerUrl(&quot;https://mcp.slack.com/mcp&quot;)
             .accessToken(&quot;xoxp-...&quot;)
             .expiresAt(OffsetDateTime.parse(&quot;2026-04-15T00:00:00Z&quot;))
@@ -440,7 +430,6 @@ client.beta().vaults().credentials().update(credential.id(),
     CredentialUpdateParams.builder()
         .vaultId(vault.id())
         .auth(BetaManagedAgentsMcpOAuthUpdateParams.builder()
-            .type(BetaManagedAgentsMcpOAuthUpdateParams.Type.MCP_OAUTH)
             .accessToken(&quot;xoxp-new-...&quot;)
             .expiresAt(OffsetDateTime.parse(&quot;2026-05-15T00:00:00Z&quot;))
             .refresh(BetaManagedAgentsMcpOAuthRefreshUpdateParams.builder()
@@ -462,7 +451,6 @@ var session = client.beta().sessions().create(SessionCreateParams.builder()
     .environmentId(environment.id())
     .addVaultId(vault.id())
     .addResource(BetaManagedAgentsGitHubRepositoryResourceParams.builder()
-        .type(BetaManagedAgentsGitHubRepositoryResourceParams.Type.GITHUB_REPOSITORY)
         .url(&quot;https://github.com/org/repo&quot;)
         .mountPath(&quot;/workspace/repo&quot;)
         .authorizationToken(&quot;ghp_your_github_token&quot;)
@@ -474,13 +462,11 @@ var session = client.beta().sessions().create(SessionCreateParams.builder()
 
 var resources = List.of(
     BetaManagedAgentsGitHubRepositoryResourceParams.builder()
-        .type(BetaManagedAgentsGitHubRepositoryResourceParams.Type.GITHUB_REPOSITORY)
         .url(&quot;https://github.com/org/frontend&quot;)
         .mountPath(&quot;/workspace/frontend&quot;)
         .authorizationToken(&quot;ghp_your_github_token&quot;)
         .build(),
     BetaManagedAgentsGitHubRepositoryResourceParams.builder()
-        .type(BetaManagedAgentsGitHubRepositoryResourceParams.Type.GITHUB_REPOSITORY)
         .url(&quot;https://github.com/org/backend&quot;)
         .mountPath(&quot;/workspace/backend&quot;)
         .authorizationToken(&quot;ghp_your_github_token&quot;)

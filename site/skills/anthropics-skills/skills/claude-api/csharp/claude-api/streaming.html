@@ -85,7 +85,7 @@ var parameters = new MessageCreateParams
 {
     Model = &quot;claude-opus-5-5&quot;,
     MaxTokens = 64000,
-    Messages = [new() { Role = Role.User, Content = &quot;Write a haiku&quot; }]
+    Messages = [new UserMessageParam { Content = &quot;Write a haiku&quot; }]
 };
 
 await foreach (RawMessageStreamEvent streamEvent in client.Messages.CreateStreaming(parameters))

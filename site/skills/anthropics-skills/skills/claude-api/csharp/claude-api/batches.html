@@ -79,13 +79,54 @@
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/csharp/claude-api/batches.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Message Batches - C</h1>
 <h2>Message Batches API</h2>
-<pre><code class="language-csharp">var batch = await client.Messages.Batches.Create(new() {
-    Requests = [
-        new() { CustomID = &quot;req-1&quot;, Params = new() { Model = &quot;claude-opus-5-5&quot;, MaxTokens = 1024, Messages = [...] } },
+<pre><code class="language-csharp">using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Anthropic;
+using Anthropic.Models.Messages;
+using Anthropic.Models.Messages.Batches;
+
+AnthropicClient client = new();
+
+var batch = await client.Messages.Batches.Create(new BatchCreateParams
+{
+    Requests =
+    [
+        new()
+        {
+            CustomID = &quot;req-1&quot;,
+            Params = new()
+            {
+                Model = &quot;claude-opus-5-5&quot;,
+                MaxTokens = 1024,
+                Messages = [new UserMessageParam { Content = &quot;Hello&quot; }],
+            },
+        },
     ],
 });
-// Poll client.Messages.Batches.Retrieve(batch.ID) until ProcessingStatus == &quot;ended&quot;,
-// then iterate client.Messages.Batches.Results(batch.ID).
-</code></pre></main>
+
+while (batch.ProcessingStatus != &quot;ended&quot;)
+{
+    await Task.Delay(TimeSpan.FromSeconds(60));
+    batch = await client.Messages.Batches.Retrieve(batch.ID);
+}
+
+// The results method is ResultsStreaming; there is no Results. Results can come in any order.
+await foreach (var item in client.Messages.Batches.ResultsStreaming(batch.ID))
+{
+    if (item.Result.TryPickSucceeded(out var ok))
+    {
+        foreach (var text in ok.Message.Content.Select(b =&gt; b.Value).OfType&lt;TextBlock&gt;())
+        {
+            Console.WriteLine($&quot;{item.CustomID}: {text.Text}&quot;);
+        }
+    }
+    else if (item.Result.TryPickErrored(out var failed))
+    {
+        Console.WriteLine($&quot;{item.CustomID}: {failed.Error.Error.Type.Raw()}&quot;);
+    }
+}
+</code></pre>
+<p><code>item.Result</code> also has <code>TryPickCanceled</code> and <code>TryPickExpired</code>.</p></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

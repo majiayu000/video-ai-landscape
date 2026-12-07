@@ -119,6 +119,11 @@ npm install @elevenlabs/elevenlabs-js@latest dotenv
 <td><code>entityDetection</code></td>
 </tr>
 <tr>
+<td>Redact entities in committed segments</td>
+<td><code>entity_redaction</code>, <code>entity_redaction_mode</code></td>
+<td><code>entityRedaction</code>, <code>entityRedactionMode</code></td>
+</tr>
+<tr>
 <td>Apply a natural-language edit instruction to committed segments</td>
 <td><code>transcript_edit</code></td>
 <td><code>transcriptEdit</code></td>
@@ -136,17 +141,18 @@ npm install @elevenlabs/elevenlabs-js@latest dotenv
 </tbody>
 </table>
 <p><code>secondary_languages</code> accepts additional ISO-639-1 or ISO-639-3 codes. Entity detection accepts
-<code>all</code>, a supported entity type or category, or a list of them. Background audio filtering cannot be
-combined with timestamp output. A transcript edit instruction can contain up to 2,000 characters
-and cannot be combined with entity detection. It adds a 30% premium, billed for at least 10 seconds
-of audio per committed transcript.</p>
+<code>all</code>, a supported entity type or category, or a list of them; entity redaction accepts the same
+values. Background audio filtering cannot be combined with timestamp output. A transcript edit
+instruction can contain up to 2,000 characters and cannot be combined with entity detection or
+entity redaction. It adds a 30% premium, billed for at least 10 seconds of audio per committed
+transcript.</p>
 <h2>Stream from URL</h2>
 <h3>Python</h3>
 <pre><code class="language-python">from dotenv import load_dotenv
 import os
 import asyncio
 from elevenlabs import ElevenLabs
-from elevenlabs import RealtimeEvents, RealtimeUrlOptions
+from elevenlabs import CommitStrategy, RealtimeEvents, RealtimeUrlOptions
 
 load_dotenv()
 
@@ -157,6 +163,7 @@ async def main():
     connection = await elevenlabs.speech_to_text.realtime.connect(RealtimeUrlOptions(
         model_id=&quot;scribe_v2_realtime&quot;,
         url=&quot;https://npr-ice.streamguys1.com/live.mp3&quot;,
+        commit_strategy=CommitStrategy.VAD,  # URL streams never commit on their own
         include_timestamps=True,
         keyterms=[&quot;ElevenLabs&quot;, &quot;Scribe&quot;],
         no_verbatim=True,
@@ -405,6 +412,14 @@ or category, or a comma-separated list. Categories include <code>pii</code>, <co
 detected entity text, type, and character offsets. See the
 <a href="https://elevenlabs.io/docs/eleven-api/guides/how-to/speech-to-text/batch/entity-detection">entity detection guide</a>
 for specific entity types.</p>
+<h3>Entity Redaction</h3>
+<p>Add <code>entity_redaction</code> to redact entities from committed segments. It accepts the same values as
+<code>entity_detection</code>. <code>entity_redaction_mode</code> sets the marker format: <code>redacted</code> (<code>{REDACTED}</code>),
+<code>entity_type</code> (<code>{ENTITY_TYPE}</code>), or <code>enumerated_entity_type</code> (<code>{ENTITY_TYPE_N}</code>, the default):</p>
+<pre><code>wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v2_realtime&amp;entity_redaction=pii&amp;entity_redaction_mode=entity_type
+</code></pre>
+<p>Each committed segment is followed by a <code>redacted_transcript</code> event containing the original <code>text</code>
+and the <code>redacted_text</code>. Other transcript events stay unredacted.</p>
 <h3>Message Format</h3>
 <pre><code class="language-json">{
   &quot;message_type&quot;: &quot;input_audio_chunk&quot;,

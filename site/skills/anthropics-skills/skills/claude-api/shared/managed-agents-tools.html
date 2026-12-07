@@ -225,7 +225,7 @@
   &quot;type&quot;: &quot;agent_toolset_20260401&quot;,
   &quot;default_config&quot;: {
     &quot;enabled&quot;: true,
-    &quot;permission_policy&quot;: { &quot;type&quot;: &quot;always_allow&quot; }
+    &quot;permission_policy&quot;: { &quot;type&quot;: &quot;auto&quot; }
   },
   &quot;configs&quot;: [
     { &quot;name&quot;: &quot;bash&quot;, &quot;permission_policy&quot;: { &quot;type&quot;: &quot;always_ask&quot; } },
@@ -363,7 +363,8 @@
 }
 </code></pre>
 <h3>Web search &amp; web fetch settings (domain filters)</h3>
-<p><code>web_search</code> and <code>web_fetch</code> run on Anthropic's servers regardless of environment type. With <code>limited</code> networking, <code>allowed_hosts</code> also applies to them: <code>web_fetch</code> returns an error result for a URL on a host that <code>allowed_hosts</code> does not match, <code>web_search</code> omits results from such hosts, and when <code>allowed_hosts</code> lists no hosts neither returns a page or a search result. A host added to <code>allowed_hosts</code> for these tools is also open to the sandbox. <code>unrestricted</code> networking and self-hosted environments do not limit them (see <code>shared/managed-agents-environments.md</code> -&gt; Networking). To control what they can reach whatever the environment, set <code>allowed_domains</code> (only these hosts) <strong>or</strong> <code>blocked_domains</code> (never these hosts) - never both on one entry - on the tool's <code>configs</code> entry. Each tool carries its own list. Organization-level web search/fetch settings in the Console apply to the Messages API only, not to Managed Agents sessions.</p>
+<p><code>web_search</code> and <code>web_fetch</code> run on Anthropic's servers regardless of environment type. With <code>limited</code> networking, <code>allowed_hosts</code> also applies to them: <code>web_fetch</code> returns an error result for a URL on a host that <code>allowed_hosts</code> does not match, <code>web_search</code> omits results from such hosts, and when <code>allowed_hosts</code> lists no hosts neither returns a page or a search result. A host added to <code>allowed_hosts</code> for these tools is also open to the sandbox. <code>unrestricted</code> networking and self-hosted environments do not limit them (see <code>shared/managed-agents-environments.md</code> -&gt; Networking). To control what they can reach whatever the environment, set <code>allowed_domains</code> (only these hosts) <strong>or</strong> <code>blocked_domains</code> (never these hosts) - never both on one entry - on the tool's <code>configs</code> entry. Each tool carries its own list.</p>
+<p>The organization's web search and web fetch settings on the Console's <strong>Capabilities</strong> page (<code>https://platform.claude.com/settings/capabilities</code>) also apply in sessions: if an admin turns a tool off, its calls return an error result to the agent and the session continues. With organization domain restrictions set, <code>web_search</code> returns only results that both the organization's list and the tool's own list allow, and <code>web_fetch</code> returns an error result for a URL, or any URL a redirect leads to, that either list excludes. The Web Search &amp; Fetch Restrictions page in <code>shared/live-sources.md</code> has the full rules.</p>
 <pre><code class="language-json">{
   &quot;type&quot;: &quot;agent_toolset_20260401&quot;,
   &quot;default_config&quot;: { &quot;permission_policy&quot;: { &quot;type&quot;: &quot;auto&quot; } },
@@ -428,7 +429,7 @@
 </ul>
 <p>The session re-checks the config when it first initializes the tool; if a previously accepted setting is no longer valid it emits <code>session.error</code> and goes <code>idle</code> without retrying. Fix via a session tools update (<code>shared/managed-agents-core.md</code> -&gt; Updating the agent configuration mid-session), update the agent too so new sessions get the fix, then send a new <code>user.message</code>.</p>
 <p><strong>Multiagent layering</strong> (see <code>shared/managed-agents-multiagent.md</code>): every list on the path to a thread applies at once - a roster agent is bound by its own lists, by those of every agent that called it, and by the coordinator's <em>current</em> lists. Allow-lists intersect and block-lists union, so a roster agent can narrow but never widen. Disjoint allow-lists leave the tool available but every call fails <code>url_not_allowed</code> (the tool description tells the model) - keep roster allow-lists inside the coordinator's. <code>max_content_tokens</code> and <code>user_location</code> are <strong>not</strong> combined: own value -&gt; caller's -&gt; coordinator's. <code>{"type": "self"}</code> entries follow the coordinator. The outcome grader (<code>shared/managed-agents-outcomes.md</code>) runs without the web tools. Updating an idle session's tools changes the coordinator's lists for every thread from its next turn; a roster agent's own lists stay as defined at session create.</p>
-<p><strong>vs. the Messages API <code>web_search_20260209</code> / <code>web_fetch_20260209</code> tools:</strong> same <code>allowed_domains</code> / <code>blocked_domains</code> vocabulary, but 64-entry cap, no path on <code>web_fetch</code> domains, and no <code>max_uses</code>, <code>citations</code>, or <code>cache_control</code>. If migrating from Messages API, these move from per-request to once-on-the-agent.</p>
+<p><strong>vs. the Messages API web search / web fetch server tools:</strong> same <code>allowed_domains</code> / <code>blocked_domains</code> vocabulary, but 64-entry cap, no path on <code>web_fetch</code> domains, and no <code>max_uses</code>, <code>citations</code>, or <code>cache_control</code>. If migrating from Messages API, these move from per-request to once-on-the-agent.</p>
 <h3>Custom Tools (Client-Side)</h3>
 <p>Custom tools are executed by <strong>your application</strong>, not Anthropic. The flow:</p>
 <ol>
@@ -519,11 +520,11 @@
 <p><strong>Vaults</strong> store credentials that Anthropic manages on your behalf. Two credential categories:</p>
 <ul>
 <li><strong>MCP credentials</strong> (<code>mcp_oauth</code>, <code>static_bearer</code>) - keyed by <code>mcp_server_url</code>. When the agent connects to a server at that URL, the token is injected automatically. <strong>Matching is normalized, not byte-exact:</strong> scheme and host are lowercased, and default ports and trailing slashes are stripped, so host casing, an explicit default port, or a trailing slash won't break the match. A different path, subdomain, or <em>non-default</em> port will. If nothing matches, the connection is attempted unauthenticated. <code>mcp_oauth</code> tokens are auto-refreshed via the standard OAuth 2.0 <code>refresh_token</code> grant. This is the only way to authenticate MCP servers.</li>
-<li><strong>Environment variables</strong> (<code>environment_variable</code>) - keyed by <code>secret_name</code> (the env var name). The sandbox sees only an <strong>opaque placeholder</strong>; the real secret is substituted into the outbound request <strong>at egress</strong>. Use this for any service that authenticates through an environment variable: CLIs (<code>aws</code>, <code>gcloud</code>, <code>stripe</code>), SDKs, or direct <code>curl</code> calls from the <code>bash</code> tool.</li>
+<li><strong>Environment variables</strong> (<code>environment_variable</code>) - keyed by <code>secret_name</code> (the env var name). The sandbox sees only an <strong>opaque placeholder</strong>; the real secret is substituted into the outbound request <strong>at egress</strong>. Use this for any service that authenticates through an environment variable: CLIs, SDKs, or direct <code>curl</code> calls from the <code>bash</code> tool, as long as the client sends the secret verbatim in the request (see the caveats below).</li>
 </ul>
 <p>Secret fields you supply (<code>token</code>, <code>access_token</code>, <code>refresh_token</code>, <code>client_secret</code>, <code>secret_value</code>) are write-only - never returned in API responses.</p>
 <h4>Credentials and the sandbox</h4>
-<p>Vaults store credentials; those credentials <strong>never enter the sandbox</strong>. This is a deliberate security boundary - code running in the sandbox (including anything the agent writes) cannot read or exfiltrate a vaulted credential, even under prompt injection. Instead, credentials are injected by Anthropic-side proxies <strong>after</strong> a request leaves the sandbox:</p>
+<p>Vaults store credentials; those credentials <strong>are never placed in the sandbox</strong>. This is a deliberate security boundary - code running in the sandbox (including anything the agent writes) cannot read a vaulted credential, even under prompt injection, unless a service sends it back (an endpoint that echoes request headers, for example: responses reach the sandbox unredacted, so allow only hosts you trust). Instead, credentials are injected by Anthropic-side proxies <strong>after</strong> a request leaves the sandbox:</p>
 <ul>
 <li><strong>MCP tool calls</strong> are routed through an Anthropic-side proxy that fetches the credential from the vault and adds it to the outbound request.</li>
 <li><strong>Git operations on attached GitHub repositories</strong> (<code>git pull</code>, <code>git push</code>, GitHub REST calls) are routed through a git proxy that injects the <code>github_repository</code> resource's <code>authorization_token</code> the same way.</li>
@@ -591,15 +592,16 @@
 </blockquote>
 <p><strong>Environment-variable credential shape</strong>:</p>
 <pre><code class="language-json">{
-  &quot;display_name&quot;: &quot;Twilio API key for sandbox&quot;,
+  &quot;display_name&quot;: &quot;Notion API key for sandbox&quot;,
   &quot;auth&quot;: {
     &quot;type&quot;: &quot;environment_variable&quot;,
-    &quot;secret_name&quot;: &quot;TWILIO_API_KEY&quot;,
-    &quot;secret_value&quot;: &quot;sk-your-secret-here&quot;,
+    &quot;secret_name&quot;: &quot;NOTION_API_KEY&quot;,
+    &quot;secret_value&quot;: &quot;ntn_your-secret-here&quot;,
     &quot;networking&quot;: {
       &quot;type&quot;: &quot;limited&quot;,
-      &quot;allowed_hosts&quot;: [&quot;api.twilio.com&quot;, &quot;*.twilio.com&quot;]
-    }
+      &quot;allowed_hosts&quot;: [&quot;api.notion.com&quot;]
+    },
+    &quot;injection_location&quot;: { &quot;header&quot;: true, &quot;body&quot;: false }
   }
 }
 </code></pre>
@@ -625,9 +627,9 @@
 </table>
 <p>A credential must have at least one location enabled; a create or update that would disable both returns 400, as does explicit <code>null</code> for the object or either field (omit instead). The response always returns both fields with their resolved values.</p>
 <blockquote>
-<p>Warning: <strong>Credentials created in the Console are header-only by default</strong> - unlike the API, where omitting the field enables both. If your client sends the secret in the request body (a form-encoded token request, for example), the placeholder passes through literally and the service rejects it with its own authentication error. Tick body injection in the Console form, or <code>POST</code> the credential with <code>{"injection_location": {"body": true}}</code>.</p>
+<p>Warning: <strong>Credentials created in the Console are header-only by default</strong> - unlike the API, where omitting the field enables both. If your client sends the secret in the request body (an API that reads the key from a form or JSON field, say), the placeholder passes through literally and the service rejects it with its own authentication error. Tick body injection in the Console form, or <code>POST</code> the credential with <code>{"injection_location": {"body": true}}</code>.</p>
 <p>Warning: <strong>Two networking layers, both required.</strong> <code>networking.allowed_hosts</code> on the credential controls which requests <em>use the secret</em>, not which requests are <em>allowed</em>. The agent must also be able to reach the domain at the <strong>environment level</strong> (<code>unrestricted</code>, or the host listed in the environment's <code>allowed_hosts</code> - see <code>shared/managed-agents-environments.md</code>). A domain missing from either layer means the secret-substituted request fails.</p>
-<p>Warning: <strong>Client-side validation caveat.</strong> Substitution happens at egress, not inside the sandbox - clients that validate the credential <em>format</em> locally before making a network request (e.g. a CLI that checks the key starts with <code>sk-</code>) will see the opaque placeholder and may fail at startup. If a client rejects the credential before any network call, that's why.</p>
+<p>Warning: <strong>Client-side caveats.</strong> Substitution happens at egress, not inside the sandbox - clients that validate the credential <em>format</em> locally before making a network request (e.g. a CLI that checks the key starts with <code>sk-</code>) will see the opaque placeholder and may fail at startup. If a client rejects the credential before any network call, that's why. For the same reason a client that computes a request signature from the secret (AWS SigV4, for example) signs with the placeholder and the service rejects the request. Substitution is also outbound only, so a client that exchanges the secret for a session token (an OAuth client-credentials grant) receives that token in the sandbox unredacted: do such exchanges yourself and store the resulting token in the vault instead.</p>
 <p>Tip: <strong>Scope the key minimally.</strong> The agent can do anything the key allows; a key with broader permissions than the task needs increases the blast radius if the agent behaves unexpectedly.</p>
 </blockquote>
 <p><strong>Not supported with self-hosted sandboxes</strong> - <code>environment_variable</code> credentials require Anthropic-managed egress. See <code>shared/managed-agents-self-hosted-sandboxes.md</code>.</p>
@@ -661,7 +663,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Max 20 skills per agent.</strong> Agent creation uses <code>managed-agents-2026-04-01</code>; the separate Skills API (for managing custom skill definitions) is out of beta and needs no beta header.</p>
+<p><strong>Max 500 skills per session, counted once across all its agents.</strong> Agent creation uses <code>managed-agents-2026-04-01</code>; the separate Skills API (for managing custom skill definitions) is out of beta and needs no beta header.</p>
 <h3>Enabling skills on a session</h3>
 <p>Skills are attached to the <strong>agent</strong> definition via <code>agents.create()</code>:</p>
 <pre><code class="language-ts">const agent = await client.beta.agents.create(

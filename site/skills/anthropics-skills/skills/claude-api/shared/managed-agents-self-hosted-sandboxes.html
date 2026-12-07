@@ -228,22 +228,19 @@ async def drain() -&gt; None:
 <td><code>work.environment_id</code></td>
 </tr>
 <tr>
-<td><code>ANTHROPIC_ENVIRONMENT_KEY</code></td>
-<td>pass through</td>
-</tr>
-<tr>
 <td><code>ANTHROPIC_BASE_URL</code></td>
 <td>pass through</td>
 </tr>
 <tr>
 <td><code>ANTHROPIC_WORK_SECRET</code></td>
-<td><code>work.secret</code> - the per-session credential the worker inside needs to mount memory stores. <code>ant beta:worker poll --on-work</code> does <strong>not</strong> set it for the spawned script; read it from the work-item JSON on stdin (<code>jq -r '.secret // empty'</code>) and pass it in. Only into the sandbox serving that session; never log it.</td>
+<td><code>work.secret</code> - the per-session credential the worker inside uses, for memory stores too. <code>ant beta:worker poll --on-work</code> does <strong>not</strong> set it for the spawned script; read it from the work-item JSON on stdin (<code>jq -r '.secret // empty'</code>) and pass it in. Only into the sandbox serving that session; never log it.</td>
 </tr>
 </tbody>
 </table>
+<p>Do <strong>not</strong> pass <code>ANTHROPIC_ENVIRONMENT_KEY</code> into the container: it gives access to every session in the environment. The worker runs on the secret alone (<code>ant</code> CLI 1.32.0, Python SDK 1.5.0, TypeScript SDK 0.125.0, Go SDK 1.72.0 or later). If its error asks for the environment key, check the version and the secret instead.</p>
 <p>Skip items where <code>work.data.type != "session"</code> when you dispatch containers yourself (<code>handle_item</code> does this check for you).</p>
 <h2>Memory stores</h2>
-<p>Sessions on a self-hosted environment attach memory stores exactly like cloud sessions - <code>resources=[{"type": "memory_store", "memory_store_id": ..., "access": ...}]</code> at session create, up to 8 per session (see <code>shared/managed-agents-memory.md</code>). The difference is <em>who materializes them</em>: on cloud, Anthropic mounts a live FUSE filesystem; on self-hosted, the <strong>SDK worker</strong> (<code>EnvironmentWorker</code>, or its <code>handle_item()</code> / <code>handleItem()</code> / <code>HandleItem()</code>) downloads a working copy and syncs it. Requires the Python, TypeScript, or Go SDK; the <code>ant</code> CLI worker and the C#/Java/PHP/Ruby SDKs don't mount stores. Not available on Claude Platform on AWS.</p>
+<p>Sessions on a self-hosted environment attach memory stores exactly like cloud sessions - <code>resources=[{"type": "memory_store", "memory_store_id": ..., "access": ...}]</code> at session create, up to 8 per session (see <code>shared/managed-agents-memory.md</code>). The difference is <em>who materializes them</em>: on cloud, Anthropic mounts a live FUSE filesystem; on self-hosted, the <strong>SDK worker</strong> (<code>EnvironmentWorker</code>, or its <code>handle_item()</code> / <code>handleItem()</code> / <code>HandleItem()</code>) downloads a working copy and syncs it. Requires the Python, TypeScript, or Go SDK; the <code>ant</code> CLI worker and the C#/Java/PHP/Ruby SDKs don't mount stores. Not available on Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed).</p>
 <p><strong>What the worker does</strong> when it claims a work item whose session has stores attached:</p>
 <ol>
 <li>Downloads each store to its mount path under <code>/mnt/memory/</code> - derived from the store's name, not a settable field (e.g. <code>/mnt/memory/user-preferences/</code> for a store named "User Preferences"); the same path cloud sessions use, and the session's system prompt describes it to the agent. Authenticates with the work item's per-session <code>secret</code>.</li>
@@ -263,17 +260,17 @@ ANTHROPIC_WORK_SECRET=&quot;$(jq -r '.secret // empty')&quot;
 export ANTHROPIC_WORK_SECRET
 exec docker run --rm \
   -e ANTHROPIC_SESSION_ID -e ANTHROPIC_WORK_ID -e ANTHROPIC_ENVIRONMENT_ID \
-  -e ANTHROPIC_ENVIRONMENT_KEY -e ANTHROPIC_BASE_URL -e ANTHROPIC_WORK_SECRET \
+  -e ANTHROPIC_BASE_URL -e ANTHROPIC_WORK_SECRET \
   my-sdk-worker-image
 </code></pre>
 <p>The per-session entrypoint is a few lines - no arguments needed, <code>handle_item()</code> reads the forwarded <code>ANTHROPIC_*</code> vars including <code>ANTHROPIC_WORK_SECRET</code>; wire signals to cancellation so a stopped container still uploads:</p>
-<pre><code class="language-python">import asyncio, contextlib, os, signal
+<pre><code class="language-python">import asyncio, contextlib, signal
 from anthropic import AsyncAnthropic
 from anthropic.lib.environments import EnvironmentWorker
 
 
 async def main() -&gt; None:
-    async with AsyncAnthropic(auth_token=os.environ[&quot;ANTHROPIC_ENVIRONMENT_KEY&quot;]) as client:
+    async with AsyncAnthropic() as client:  # no credential here: the worker uses the work secret
         task = asyncio.create_task(EnvironmentWorker(client, workdir=&quot;/workspace&quot;).handle_item())
         loop = asyncio.get_running_loop()
         for signum in (signal.SIGINT, signal.SIGTERM):
@@ -303,12 +300,12 @@ asyncio.run(main())
 </tr>
 <tr>
 <td>Delete propagation</td>
-<td><code>memory_sync_deletes</code> / <code>memorySyncDeletes</code> / <code>MemorySyncDeletes</code></td>
-<td><code>"enabled"</code> (default - deletes from the store once a later sync confirms the file is still gone), <code>"log_only"</code> (same checks, only logs what it would delete - use to audit before trusting <code>enabled</code>), <code>"disabled"</code> (never deletes from the store). Go: <code>environments.MemorySyncDeletesEnabled</code> (zero value) / <code>LogOnly</code> / <code>Disabled</code>. Uploads/downloads are unaffected.</td>
+<td><code>memory_sync_deletions</code> / <code>memorySyncDeletions</code> / <code>MemorySyncDeletions</code></td>
+<td><code>"enabled"</code> (default - deletes from the store once a later sync confirms the file is still gone), <code>"log_only"</code> (same checks, only logs what it would delete - use to audit before trusting <code>enabled</code>), <code>"disabled"</code> (never deletes from the store). Go: <code>environments.MemorySyncDeletionsEnabled</code> (zero value) / <code>LogOnly</code> / <code>Disabled</code>. Uploads/downloads are unaffected.</td>
 </tr>
 </tbody>
 </table>
-<p>For example, sync every 10 s and only <em>log</em> would-be deletes: Python <code>EnvironmentWorker(client, environment_id=..., environment_key=..., workdir="/workspace", memory_sync_interval=10, memory_sync_deletes="log_only")</code>; TypeScript <code>new EnvironmentWorker({ client, environmentId, environmentKey, workdir: "/workspace", memorySyncIntervalMs: 10_000, memorySyncDeletes: "log_only" })</code>; Go <code>environments.EnvironmentWorkerOptions{..., MemorySyncInterval: 10 * time.Second, MemorySyncDeletes: environments.MemorySyncDeletesLogOnly}</code>.</p>
+<p>For example, sync every 10 s and only <em>log</em> would-be deletes: Python <code>EnvironmentWorker(client, environment_id=..., environment_key=..., workdir="/workspace", memory_sync_interval=10, memory_sync_deletions="log_only")</code>; TypeScript <code>new EnvironmentWorker({ client, environmentId, environmentKey, workdir: "/workspace", memorySyncIntervalMs: 10_000, memorySyncDeletions: "log_only" })</code>; Go <code>environments.EnvironmentWorkerOptions{..., MemorySyncInterval: 10 * time.Second, MemorySyncDeletions: environments.MemorySyncDeletionsLogOnly}</code>.</p>
 <p><strong>Read-only stores and conflicts.</strong> For <code>access: "read_only"</code>, <code>write</code>/<code>edit</code> refuse changes under the directory (the only memory errors that reach the agent, as tool errors) and nothing uploads; the memory-store endpoints also reject writes made with the session's <code>secret</code>. <code>bash</code> edits aren't blocked locally - they never sync and the next remote change overwrites them. Conflicts resolve <strong>in favor of the store</strong>: if the agent changes a file that also changed remotely since the last sync, the worker keeps the store's version at the next sync, overwrites the local file, and logs a warning - <code>write</code>/<code>edit</code> still succeed and no error reaches the agent; it can re-read and re-apply.</p>
 <p><strong>Troubleshooting.</strong> Mount and background-sync failures are <em>logged</em>, not reported to the session. If a store can't be mounted at claim time the worker fails the work item - the session emits no error event and sits <code>idle</code> (<code>requires_action</code> stop reason).</p>
 <table>
@@ -343,6 +340,7 @@ asyncio.run(main())
 </tbody>
 </table>
 <h2>Monitoring &amp; control</h2>
+<p><strong>Tracing tool calls (OpenTelemetry, beta).</strong> The API emits no tool spans for tools your sandbox runs; the SDK environment worker (Python, TypeScript, Go) emits them in its own process under one <code>anthropic.environment.work</code> span per work item, once a tracer provider is registered there and the sandbox can reach your backend. Setup and span attributes: <code>shared/opentelemetry.md</code> -&gt; Tracing a Managed Agents self-hosted sandbox.</p>
 <p>These are <strong>control-plane</strong> calls - authenticate with <code>x-api-key</code> (not the environment key); <code>managed-agents-2026-04-01</code> beta header. <strong>Call them from outside the worker host</strong> - setting <code>ANTHROPIC_API_KEY</code> on the worker host exposes an organization-scoped credential to agent tool calls.</p>
 <table>
 <thead>
@@ -414,9 +412,14 @@ asyncio.run(main())
 <td>Supported - the worker authenticates with AWS IAM (SigV4) or an AWS-Console-generated API key (Console-generated environment keys don't work against the AWS endpoint); attach the <code>AnthropicSelfHostedEnvironmentAccess</code> managed policy to the worker's principal. <strong>Memory stores cannot be attached</strong> to sessions on self-hosted environments there (rejected at session create); cloud environments attach them as usual.</td>
 </tr>
 <tr>
+<td>Claude Models on Google Cloud (Anthropic managed)</td>
+<td>Supported</td>
+<td>Supported, with a worker you write yourself: the pre-built workers (<code>ant beta:worker</code> and the Python, TypeScript and Go SDK helpers) don't support this platform, so call the Environments Work endpoints (<code>https://platform.claude.com/docs/en/api/beta/environments/work.md</code>) directly. The worker authenticates with Google Cloud credentials and needs <code>roles/claude.user</code> on the project (<code>roles/claude.admin</code> also works but adds organization-level access). The role covers every workspace in the project, so give each team that needs separate access its own project, which also means its own Anthropic organization. Console-generated environment keys don't work. <strong>Memory stores aren't supported</strong> on sessions on self-hosted environments there; cloud environments attach them as usual.</td>
+</tr>
+<tr>
 <td>SDK worker helpers</td>
 <td>All SDKs</td>
-<td><strong>Python, TypeScript, Go only</strong> (<code>EnvironmentWorker</code> / poller not in Java, Ruby, PHP, or C#) - use one of those three or the <code>ant</code> CLI</td>
+<td><strong>Python, TypeScript, Go only</strong> (<code>EnvironmentWorker</code> / poller not in Java, Ruby, PHP, or C#) - use one of those three or the <code>ant</code> CLI, except on Claude Models on Google Cloud (Anthropic managed) (row above)</td>
 </tr>
 </tbody>
 </table>
@@ -443,11 +446,11 @@ asyncio.run(main())
 <tr>
 <td>Work-item <code>secret</code> (<code>ANTHROPIC_WORK_SECRET</code>)</td>
 <td>per-session, issued by Anthropic on the claimed work item</td>
-<td>Posts that session's events and reads/writes the memory stores attached to it. You don't generate it; the in-process worker picks it up from the work item, and in the sandbox-per-session pattern you forward it into the sandbox yourself (or pass <code>work_secret=</code> / <code>workSecret</code> / <code>WorkSecret</code> explicitly). Treat like the environment key: only into the sandbox serving that session, never in images, shared volumes, or logs.</td>
+<td>Posts that session's events and reads/writes the memory stores attached to it. You don't generate it; the in-process worker picks it up from the work item, and in the sandbox-per-session pattern you forward it into the sandbox yourself (or pass <code>work_secret=</code> / <code>workSecret</code> / <code>WorkSecret</code> explicitly). Pass it only into the sandbox serving that session, never in images, shared volumes, or logs.</td>
 </tr>
 </tbody>
 </table>
 <h2>Security - what you own</h2>
-<p>Container hardening; egress restriction for the sandbox (there is no default; the server-side <code>web_search</code> / <code>web_fetch</code> are governed only by the agent toolset: <code>enabled</code>, <code>allowed_domains</code> / <code>blocked_domains</code>); <code>ANTHROPIC_ENVIRONMENT_KEY</code> custody and rotation; one workspace + environment per trust boundary when running untrusted code; least-privilege for the tool process; log retention and redaction. <strong>Anthropic cannot</strong>: fast-revoke a leaked environment key, verify your image or supply chain, sandbox tool execution inside your container, or enforce retention after tool output reaches your infrastructure. <strong>Memory stores</strong> stay hosted by Anthropic (with version history), but the working copy under <code>/mnt/memory/</code> is yours for the session's duration: the worker deletes it on teardown, a killed worker leaves it behind, and permissions/isolation between sessions sharing a filesystem are your responsibility. A <code>read_only</code> store is protected from <em>upload</em>, not from local modification - <code>bash</code> can still change the local copy (later tool calls in that session read the changed copy until the store next changes that memory); disable <code>bash</code> or mount the path read-only if the agent must not alter even its local view. See the Self-Hosted Sandboxes Security page in <code>shared/live-sources.md</code> for the full checklist.</p></main>
+<p>Container hardening; egress restriction for the sandbox (there is no default; the server-side <code>web_search</code> / <code>web_fetch</code> are governed by the agent toolset (<code>enabled</code>, <code>allowed_domains</code> / <code>blocked_domains</code>) and by the organization's web settings on the Console's Capabilities page); <code>ANTHROPIC_ENVIRONMENT_KEY</code> custody and rotation; one workspace + environment per trust boundary when running untrusted code; least-privilege for the tool process; log retention and redaction. <strong>Anthropic cannot</strong>: fast-revoke a leaked environment key, verify your image or supply chain, sandbox tool execution inside your container, or enforce retention after tool output reaches your infrastructure. <strong>Memory stores</strong> stay hosted by Anthropic (with version history), but the working copy under <code>/mnt/memory/</code> is yours for the session's duration: the worker deletes it on teardown, a killed worker leaves it behind, and permissions/isolation between sessions sharing a filesystem are your responsibility. A <code>read_only</code> store is protected from <em>upload</em>, not from local modification - <code>bash</code> can still change the local copy (later tool calls in that session read the changed copy until the store next changes that memory); disable <code>bash</code> or mount the path read-only if the agent must not alter even its local view. See the Self-Hosted Sandboxes Security page in <code>shared/live-sources.md</code> for the full checklist.</p></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

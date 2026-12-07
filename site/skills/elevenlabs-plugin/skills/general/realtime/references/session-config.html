@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>session-config · ElevenLabs 插件</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="session-config · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/realtime/references/session-config">
+<meta property="og:type" content="website">
+<meta property="og:title" content="session-config · ElevenLabs 插件">
+<meta property="og:description" content="session-config · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/elevenlabs-plugin/skills/general/realtime/references/session-config">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="session-config · ElevenLabs 插件">
+<meta name="twitter:description" content="session-config · ElevenLabs 插件。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/elevenlabs-plugin/">elevenlabs-plugin</a><span class="crumb">/</span><span class="crumb">skills/general/realtime/references/session-config.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Session config mapping</h1>
+<p>ElevenLabs Realtime takes OpenAI's GA session shape. Use this when converting a mint request body, a hand-rolled <code>session.update</code>, or the SDK's <code>config</code> option.</p>
+<h2>Where session config lives</h2>
+<p>A migrated app usually sets session config in two places:</p>
+<ol>
+<li><strong>The mint request</strong> (<code>POST /v1/convai/realtime/client_secrets</code>, snake_case wire format). This is the authoritative initial session for the credential.</li>
+<li><strong>The browser session</strong>: <code>RealtimeAgent</code> instructions and tools, plus <code>RealtimeSession</code>'s <code>model</code> and <code>config</code> (camelCase). The SDK sends these as a <code>session.update</code> after connecting.</li>
+</ol>
+<p>Keep both consistent, especially <code>model</code>, <code>instructions</code>, and <code>voice</code>. A shared module that both the server route and the browser import, exporting the model, voice, and instructions as constants, keeps them from drifting.</p>
+<h2>Beta to GA field mapping</h2>
+<table>
+<thead>
+<tr>
+<th>Beta wire field (flat)</th>
+<th>GA wire field</th>
+<th>SDK <code>config</code> (camelCase)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(none)</em></td>
+<td><code>type: "realtime"</code> (required)</td>
+<td><em>(set by the SDK)</em></td>
+</tr>
+<tr>
+<td><code>modalities</code></td>
+<td><code>output_modalities</code></td>
+<td><code>outputModalities</code></td>
+</tr>
+<tr>
+<td><code>voice</code></td>
+<td><code>audio.output.voice</code></td>
+<td><code>audio.output.voice</code></td>
+</tr>
+<tr>
+<td><code>input_audio_format: "pcm16"</code></td>
+<td><code>audio.input.format: { type: "audio/pcm", rate: 24000 }</code></td>
+<td><code>audio.input.format</code></td>
+</tr>
+<tr>
+<td><code>output_audio_format: "pcm16"</code></td>
+<td><code>audio.output.format: { type: "audio/pcm" }</code></td>
+<td><code>audio.output.format</code></td>
+</tr>
+<tr>
+<td><code>turn_detection</code></td>
+<td><code>audio.input.turn_detection</code></td>
+<td><code>audio.input.turnDetection</code></td>
+</tr>
+<tr>
+<td><code>input_audio_transcription</code></td>
+<td><code>audio.input.transcription</code></td>
+<td><code>audio.input.transcription</code></td>
+</tr>
+<tr>
+<td><code>input_audio_noise_reduction</code></td>
+<td><code>audio.input.noise_reduction</code></td>
+<td><code>audio.input.noiseReduction</code></td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td><code>audio.output.speed</code></td>
+<td><code>audio.output.speed</code></td>
+</tr>
+<tr>
+<td><code>instructions</code>, <code>tools</code>, <code>tool_choice</code></td>
+<td>unchanged</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>ElevenLabs rejects the deprecated <code>modalities</code> field, so a beta-shaped body fails rather than degrading. The SDK's <code>config</code> converts deprecated camelCase fields (<code>modalities</code>, <code>voice</code>, <code>turnDetection</code>, …) to the GA wire shape itself, so only raw request bodies strictly need converting. Convert <code>config</code> too, so the code reads the same as the mint body.</p>
+<h2>ElevenLabs-specific values</h2>
+<p>These are the values documented for ElevenLabs Realtime. Don't fill gaps with OpenAI values or guesses; when the app needs something not listed here, keep the documented value and tell the user what you couldn't map.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Documented value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td><code>eleven_realtime_v1_mini</code> or <code>eleven_realtime_v1_max</code></td>
+</tr>
+<tr>
+<td><code>audio.output.voice</code></td>
+<td><code>brian</code></td>
+</tr>
+<tr>
+<td><code>audio.input.format</code></td>
+<td><code>{ type: "audio/pcm", rate: 24000 }</code> (PCM16, 24 kHz, mono)</td>
+</tr>
+<tr>
+<td><code>audio.output.format</code></td>
+<td><code>{ type: "audio/pcm" }</code></td>
+</tr>
+<tr>
+<td><code>audio.input.turn_detection</code></td>
+<td><code>{ type: "semantic_vad", eagerness: "low" \| "medium" \| "high" }</code></td>
+</tr>
+<tr>
+<td><code>output_modalities</code></td>
+<td><code>["audio"]</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Voices</h3>
+<p>OpenAI voice names (<code>alloy</code>, <code>ash</code>, <code>ballad</code>, <code>coral</code>, <code>echo</code>, <code>sage</code>, <code>shimmer</code>, <code>verse</code>, <code>marin</code>, <code>cedar</code>) belong to OpenAI. Replace them, in the mint body and the SDK <code>config</code>. <code>brian</code> is the documented ElevenLabs value; the full set of accepted voices isn't documented yet. Use <code>brian</code>, and tell the user the voice is a placeholder to revisit.</p>
+<h3>Audio formats</h3>
+<p>Only 24 kHz PCM is documented. Apps on G.711 (<code>audio/pcmu</code>, <code>audio/pcma</code>), typically telephony bridges, are server-side integrations, which are out of scope until ElevenLabs documents them.</p>
+<h2>Example: beta mint body to ElevenLabs</h2>
+<p>Before (OpenAI beta, <code>POST https://api.openai.com/v1/realtime/sessions</code>):</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;gpt-4o-realtime-preview&quot;,
+  &quot;modalities&quot;: [&quot;audio&quot;, &quot;text&quot;],
+  &quot;voice&quot;: &quot;alloy&quot;,
+  &quot;instructions&quot;: &quot;You are a helpful assistant.&quot;,
+  &quot;input_audio_format&quot;: &quot;pcm16&quot;,
+  &quot;output_audio_format&quot;: &quot;pcm16&quot;,
+  &quot;turn_detection&quot;: { &quot;type&quot;: &quot;server_vad&quot; }
+}
+</code></pre>
+<p>After (ElevenLabs, <code>POST https://api.elevenlabs.io/v1/convai/realtime/client_secrets</code>):</p>
+<pre><code class="language-json">{
+  &quot;session&quot;: {
+    &quot;type&quot;: &quot;realtime&quot;,
+    &quot;model&quot;: &quot;eleven_realtime_v1_mini&quot;,
+    &quot;instructions&quot;: &quot;You are a helpful assistant.&quot;,
+    &quot;output_modalities&quot;: [&quot;audio&quot;],
+    &quot;audio&quot;: {
+      &quot;input&quot;: {
+        &quot;format&quot;: { &quot;type&quot;: &quot;audio/pcm&quot;, &quot;rate&quot;: 24000 },
+        &quot;turn_detection&quot;: { &quot;type&quot;: &quot;semantic_vad&quot;, &quot;eagerness&quot;: &quot;medium&quot; }
+      },
+      &quot;output&quot;: {
+        &quot;format&quot;: { &quot;type&quot;: &quot;audio/pcm&quot; },
+        &quot;voice&quot;: &quot;brian&quot;
+      }
+    }
+  },
+  &quot;expires_after&quot;: { &quot;anchor&quot;: &quot;created_at&quot;, &quot;seconds&quot;: 600 }
+}
+</code></pre>
+<p>The beta response nests the credential at <code>client_secret.value</code>; the GA and ElevenLabs response has it at the top-level <code>value</code>.</p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

@@ -82,14 +82,14 @@
 <blockquote>
 <p><strong>Out of beta.</strong> In current SDKs <code>client.beta().files()</code> has breaking shape changes from previous versions, matching the stable <code>client.files()</code> - migrate per the Files API row in <code>shared/live-sources.md</code>. Examples below predate this.</p>
 </blockquote>
-<p>Under <code>client.beta().files()</code>. File references in messages need the beta message types (non-beta <code>DocumentBlockParam.Source</code> has no file-ID variant).</p>
+<p>Under <code>client.beta().files()</code>. This sample references the file from a message with the beta message types.</p>
 <pre><code class="language-java">import com.anthropic.models.beta.files.FileUploadParams;
-import com.anthropic.models.beta.files.FileMetadata;
+import com.anthropic.models.beta.files.BetaFileMetadata;
 import com.anthropic.models.beta.messages.BetaRequestDocumentBlock;
 import com.anthropic.models.beta.messages.BetaFileDocumentSource;
 import java.nio.file.Paths;
 
-FileMetadata meta = client.beta().files().upload(
+BetaFileMetadata meta = client.beta().files().upload(
     FileUploadParams.builder()
         .file(Paths.get(&quot;/path/to/doc.pdf&quot;))  // or .file(InputStream) or .file(byte[])
         .build());
@@ -99,6 +99,20 @@ BetaRequestDocumentBlock doc = BetaRequestDocumentBlock.builder()
     .source(BetaFileDocumentSource.builder().fileId(meta.id()).build())
     .build();
 </code></pre>
-<p>Other methods: <code>.list()</code>, <code>.delete(String fileId)</code>, <code>.download(String fileId)</code>, <code>.retrieveMetadata(String fileId)</code>.</p></main>
+<p>Other methods: <code>.list()</code>, <code>.delete(String fileId)</code>, <code>.download(String fileId)</code>, <code>.retrieveMetadata(String fileId)</code>.</p>
+<h3>Set an Expiry</h3>
+<p><code>expiresInSeconds</code> sets when a file expires: a whole number of seconds from 3,600 (1 hour) to 7,776,000 (90 days), counted from the upload. It can't be changed later.</p>
+<pre><code class="language-java">import com.anthropic.models.files.FileMetadata;
+import com.anthropic.models.files.FileUploadParams;
+import java.nio.file.Paths;
+
+FileMetadata temporary = client.files().upload(
+    FileUploadParams.builder()
+        .file(Paths.get(&quot;/path/to/doc.pdf&quot;))
+        .expiresInSeconds(86400L)
+        .build());
+System.out.println(temporary.id() + &quot; &quot; + temporary.expiresAt()); // an Optional
+</code></pre>
+<p><code>expiresAt()</code> is empty for a file with no expiry. Use <code>client.files()</code> with no beta header, as here: requests that send <code>files-api-2025-04-14</code> don't get this field back. A message that references an expired file fails. Expiry isn't a guaranteed-deletion control: before relying on it for data handling, read File expiration in <code>https://platform.claude.com/docs/en/build-with-claude/files.md</code>.</p></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

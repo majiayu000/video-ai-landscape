@@ -86,7 +86,7 @@
 HEADERS=(
   -H &quot;Content-Type: application/json&quot;
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot;
-  -H &quot;anthropic-version: 2023-06-01&quot;
+  -H &quot;anthropic-version: 2026-10-21&quot;
   -H &quot;anthropic-beta: managed-agents-2026-04-01&quot;
 )
 </code></pre>
@@ -121,7 +121,7 @@ HEADERS=(
 <hr />
 <h2>Create an Agent (required first step)</h2>
 <blockquote>
-<p>Warning: <strong>There is no inline agent config.</strong> Under <code>managed-agents-2026-04-01</code>, <code>model</code>/<code>system</code>/<code>tools</code> are top-level fields on <code>POST /v1/agents</code>, not on the session. Always create the agent first - the session only takes <code>"agent": {"type": "agent", "id": "..."}</code>.</p>
+<p>Warning: <strong>A session needs an agent that already exists.</strong> Under <code>managed-agents-2026-04-01</code>, <code>model</code>/<code>system</code>/<code>tools</code> are top-level fields on <code>POST /v1/agents</code>; a session can override them for that session only, with the <code>agent_with_overrides</code> form of <code>agent</code> (<code>shared/managed-agents-core.md</code> § Override agent configuration for a session). Always create the agent first - the session takes <code>"agent": "agent_abc123"</code> or <code>"agent": {"type": "agent", "id": "agent_abc123", "version": 1}</code>.</p>
 </blockquote>
 <h3>Minimal</h3>
 <p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy, under which a call can pause for your approval - see Confirm a Paused Tool Call. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
@@ -330,7 +330,7 @@ curl &quot;https://api.anthropic.com/v1/sessions/$SESSION_ID/events?page=page_ab
 <h2>Upload a File</h2>
 <pre><code class="language-bash">curl -X POST https://api.anthropic.com/v1/files \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -F &quot;file=@path/to/file.txt&quot;
 </code></pre>
 <hr />
@@ -339,13 +339,13 @@ curl &quot;https://api.anthropic.com/v1/sessions/$SESSION_ID/events?page=page_ab
 <pre><code class="language-bash"># List files associated with a session
 curl &quot;https://api.anthropic.com/v1/files?scope_id=$SESSION_ID&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -H &quot;anthropic-beta: managed-agents-2026-04-01&quot;
 
 # Download a specific file
 curl &quot;https://api.anthropic.com/v1/files/$FILE_ID/content&quot; \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -o downloaded_file.txt
 </code></pre>
 <hr />

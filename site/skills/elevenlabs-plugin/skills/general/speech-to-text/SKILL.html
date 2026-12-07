@@ -80,7 +80,7 @@
 <main class="md"><div class="meta"><div class="m-name">speech-to-text</div><div class="m-desc">Transcribe audio to text using ElevenLabs Scribe v2. Use when converting audio/video to text, generating subtitles, transcribing meetings, or processing spoken content.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/speech-to-text/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/speech-to-text/SKILL.md</a></div></div><h1>ElevenLabs Speech-to-Text</h1>
 <p>Transcribe audio to text with Scribe v2 - supports 90+ languages, speaker diarization, and word-level timestamps.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
 </blockquote>
 <h2>Quick Start</h2>
 <h3>Python</h3>
@@ -245,24 +245,34 @@ print(f&quot;Request ID: {response.headers.get('request-id')}&quot;)
 <p>A "commit" tells the model to finalize the current segment. You can commit manually (e.g., when the user pauses) or use Voice Activity Detection (VAD) to auto-commit on silence.</p>
 <h3>Python (Server-Side)</h3>
 <pre><code class="language-python">import asyncio
-from elevenlabs import ElevenLabs
+from elevenlabs import CommitStrategy, ElevenLabs, RealtimeEvents, RealtimeUrlOptions
 
 client = ElevenLabs()
 
 async def transcribe_realtime():
-    async with client.speech_to_text.realtime.connect(
+    done = asyncio.Event()
+    connection = await client.speech_to_text.realtime.connect(RealtimeUrlOptions(
         model_id=&quot;scribe_v2_realtime&quot;,
+        url=&quot;https://npr-ice.streamguys1.com/live.mp3&quot;,
+        commit_strategy=CommitStrategy.VAD,  # URL streams never commit on their own
         include_timestamps=True,
         keyterms=[&quot;ElevenLabs&quot;, &quot;Scribe&quot;],
         no_verbatim=True,
-    ) as connection:
-        await connection.stream_url(&quot;https://example.com/audio.mp3&quot;)
+    ))
 
-        async for event in connection:
-            if event.type == &quot;partial_transcript&quot;:
-                print(f&quot;Partial: {event.text}&quot;)
-            elif event.type == &quot;committed_transcript&quot;:
-                print(f&quot;Final: {event.text}&quot;)
+    def on_error(error):
+        print(f&quot;Error: {error}&quot;)
+        done.set()
+
+    connection.on(RealtimeEvents.PARTIAL_TRANSCRIPT, lambda data: print(f&quot;Partial: {data.get('text', '')}&quot;))
+    connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT, lambda data: print(f&quot;Final: {data.get('text', '')}&quot;))
+    connection.on(RealtimeEvents.ERROR, on_error)
+    connection.on(RealtimeEvents.CLOSE, done.set)
+
+    try:
+        await done.wait()
+    finally:
+        await connection.close()
 
 asyncio.run(transcribe_realtime())
 </code></pre>

@@ -672,6 +672,24 @@ const compositionPlan = response.compositionPlan;
 <td>Music model to use. Defaults to <code>music_v1</code> on this endpoint; pass <code>music_v2_5</code> for the most advanced model.</td>
 </tr>
 <tr>
+<td><code>use_audio_as_reference</code></td>
+<td>boolean</td>
+<td>No</td>
+<td>Use the genres, BPM, instrumentation, mood, and arc of the video's own audio track as reference. Defaults to <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>add_sfx</code></td>
+<td>boolean</td>
+<td>No</td>
+<td>Add sound effects that match the video. Defaults to <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>separate_tracks</code></td>
+<td>boolean</td>
+<td>No</td>
+<td>Return a ZIP with separate music and sound effects tracks instead of a single mixed file. Defaults to <code>false</code>.</td>
+</tr>
+<tr>
 <td><code>sign_with_c2pa</code></td>
 <td>boolean</td>
 <td>No</td>

@@ -85,7 +85,7 @@
 <li>Most batches complete within 1 hour; maximum 24 hours</li>
 <li>Results available for 29 days after creation</li>
 <li>50% cost reduction on all token usage</li>
-<li>All Messages API features supported (vision, tools, caching, etc.)</li>
+<li>Most Messages API features supported (vision, tools, caching, etc.); a batch request can't set <code>stream</code>, <code>speed</code>, <code>fallbacks</code> or <code>max_tokens: 0</code></li>
 </ul>
 <hr />
 <h2>Create a Batch</h2>
@@ -144,16 +144,23 @@ console.log(`Errored: ${batch.request_counts.errored}`);
 )) {
   switch (result.result.type) {
     case &quot;succeeded&quot;:
-      console.log(
-        `[${result.custom_id}] ${result.result.message.content[0].text.slice(0, 100)}`,
-      );
+      for (const block of result.result.message.content) {
+        if (block.type === &quot;text&quot;) {
+          console.log(`[${result.custom_id}] ${block.text.slice(0, 100)}`);
+        }
+      }
       break;
-    case &quot;errored&quot;:
-      if (result.result.error.type === &quot;invalid_request&quot;) {
+    case &quot;errored&quot;: {
+      const apiError = result.result.error.error;
+      if (apiError.type === &quot;invalid_request_error&quot;) {
         console.log(`[${result.custom_id}] Validation error - fix and retry`);
       } else {
         console.log(`[${result.custom_id}] Server error - safe to retry`);
       }
+      break;
+    }
+    case &quot;canceled&quot;:
+      console.log(`[${result.custom_id}] Canceled`);
       break;
     case &quot;expired&quot;:
       console.log(`[${result.custom_id}] Expired - resubmit`);

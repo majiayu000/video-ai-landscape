@@ -79,7 +79,7 @@
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/ruby/managed-agents/README.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Managed Agents - Ruby</h1>
 <blockquote>
-<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Ruby. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the Ruby SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
+<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Ruby. If you need a class, method, namespace, field, or behavior that isn't shown, fetch the Ruby SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
 <p><strong>Agents are persistent - create once, reference by ID.</strong> Store the agent ID returned by <code>client.beta.agents.create</code> and pass it to every subsequent <code>client.beta.sessions.create</code>; do not call <code>agents.create</code> in the request path. <strong>Recommended:</strong> define agents and environments as version-controlled files synced with <code>ant apply</code> - see <code>shared/anthropic-cli.md</code> (its live-docs URL is in <code>shared/live-sources.md</code>). The CLI owns the control plane (create/update); your code owns the data plane (sessions with the stored ID). The examples below show in-code creation for when you must provision programmatically; in production the create call belongs in setup, not in the request path.</p>
 </blockquote>
 <h2>Installation</h2>
@@ -111,7 +111,7 @@ puts &quot;Environment ID: #{environment.id}&quot; # env_...
 <hr />
 <h2>Create an Agent (required first step)</h2>
 <blockquote>
-<p>Warning: <strong>There is no inline agent config.</strong> <code>model</code>/<code>system_</code>/<code>tools</code> live on the agent object, not the session. Always start with <code>client.beta.agents.create()</code> - the session takes either <code>agent: agent.id</code> or the typed hash form <code>agent: {type: "agent", id: agent.id, version: agent.version}</code>.</p>
+<p>Warning: <strong>A session needs an agent that already exists.</strong> <code>model</code>/<code>system_</code>/<code>tools</code> are set on the agent object; a session can override them for that session only, with the <code>agent_with_overrides</code> form of <code>agent</code> (<code>shared/managed-agents-core.md</code> § Override agent configuration for a session). Always start with <code>client.beta.agents.create()</code> - the session takes <code>agent: agent.id</code> or the typed hash form <code>agent: {type: "agent", id: agent.id, version: agent.version}</code>.</p>
 </blockquote>
 <h3>Minimal</h3>
 <p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy, under which a call can pause for your approval - the event loop under Stream Events answers it. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
@@ -142,7 +142,7 @@ puts &quot;Session ID: #{session.id}&quot;
 puts &quot;Trace: https://platform.claude.com/workspaces/default/sessions/#{session.id}&quot;  # swap 'default' for your workspace ID if the API key is not in the Default workspace
 </code></pre>
 <h3>Updating an Agent</h3>
-<p>Updates create new versions; the agent object is immutable per version.</p>
+<p>An update that changes the agent creates a new version; the agent object is immutable per version.</p>
 <pre><code class="language-ruby">updated_agent = client.beta.agents.update(
   agent.id,
   version: agent.version,
@@ -170,7 +170,7 @@ puts &quot;Archived at: #{archived.archived_at.iso8601}&quot;
 )
 </code></pre>
 <blockquote>
-<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> (or concurrently with) sending the message. The stream only delivers events that occur after it opens - stream-after-send means early events arrive buffered in one batch. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
+<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> sending the message. The stream only delivers events that occur after it opens. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
 </blockquote>
 <hr />
 <h2>Stream Events (SSE)</h2>

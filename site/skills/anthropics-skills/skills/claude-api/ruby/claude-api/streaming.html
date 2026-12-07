@@ -86,6 +86,20 @@
 )
 
 stream.text.each { |text| print(text) }
+
+message = stream.accumulated_message  # waits for the end of the stream
+puts message.usage.output_tokens      # final usage
+</code></pre>
+<p><code>client.messages.stream</code> is the way to stream: <code>client.messages.create(..., stream: true)</code> raises <code>ArgumentError</code>. With beta features, call <code>client.beta.messages.stream(..., betas: [...])</code>, which has the same helpers. Call <code>stream.text</code> before <code>stream.accumulated_message</code>: once the stream is consumed, <code>stream.text</code> yields nothing.</p>
+<h3>Tool input</h3>
+<p>On a new stream created with <code>tools:</code>, <code>stream.each</code> yields the raw events plus helper events. Tool input arrives as fragments, and the accumulated message holds it parsed:</p>
+<pre><code class="language-ruby">stream.each do |event|
+  print(event.partial_json) if event.is_a?(Anthropic::Streaming::InputJsonEvent)
+end
+
+stream.accumulated_message.content.each do |block|
+  puts block.input if block.type == :tool_use
+end
 </code></pre>
 <hr /></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>

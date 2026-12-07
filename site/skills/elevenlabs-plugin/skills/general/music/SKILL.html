@@ -80,7 +80,7 @@
 <main class="md"><div class="meta"><div class="m-name">music</div><div class="m-desc">Generate music using ElevenLabs Music API. Use when creating instrumental tracks, songs with lyrics, background music, jingles, or any AI-generated music composition. Supports prompt-based generation, composition plans for granular control, and detailed output with metadata.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/music/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/music/SKILL.md</a></div></div><h1>ElevenLabs Music Generation</h1>
 <p>Generate music from text prompts - supports instrumental tracks, songs with lyrics, and fine-grained control via composition plans.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. For JavaScript, use <code>@elevenlabs/*</code> packages only.</p>
 </blockquote>
 <p>All examples below use <code>music_v2_5</code>, the most advanced generation model. Pass <code>music_v2</code> or
 <code>music_v1</code> only when an older model is explicitly requested.</p>
@@ -197,6 +197,9 @@ accessible finetunes.</p>
 <p>The API combines videos in order, accepts an optional natural-language description, and lets you
 steer style with up to 10 tags such as <code>upbeat</code> or <code>cinematic</code>. This endpoint still defaults to
 <code>music_v1</code>; pass <code>model_id="music_v2_5"</code> to use the most advanced model.</p>
+<p>Three optional flags shape the result: <code>use_audio_as_reference</code> takes genre, BPM, instrumentation,
+and mood from the video's own audio, <code>add_sfx</code> adds sound effects that match the video, and
+<code>separate_tracks</code> returns a ZIP with the music and sound effects as separate files for mixing.</p>
 <h3>Python</h3>
 <pre><code class="language-python">from elevenlabs import ElevenLabs
 

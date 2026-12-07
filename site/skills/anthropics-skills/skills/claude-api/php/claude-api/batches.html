@@ -80,12 +80,18 @@
 <main class="md"><h1>Message Batches - PHP</h1>
 <h2>Message Batches API</h2>
 <pre><code class="language-php">$batch = $client-&gt;messages-&gt;batches-&gt;create(requests: [
-    ['customId' =&gt; 'req-1', 'params' =&gt; ['model' =&gt; 'claude-opus-5-5', 'maxTokens' =&gt; 1024, 'messages' =&gt; [...]]],
-    ['customId' =&gt; 'req-2', 'params' =&gt; [...]],
+    ['customID' =&gt; 'req-1', 'params' =&gt; ['model' =&gt; 'claude-opus-5-5', 'maxTokens' =&gt; 1024, 'messages' =&gt; [...]]],
+    ['customID' =&gt; 'req-2', 'params' =&gt; [...]],
 ]);
-// Poll $client-&gt;messages-&gt;batches-&gt;retrieve($batch-&gt;id) until processingStatus === 'ended',
-// then iterate $client-&gt;messages-&gt;batches-&gt;results($batch-&gt;id).
+// Poll $client-&gt;messages-&gt;batches-&gt;retrieve($batch-&gt;id) until processingStatus === 'ended'.
+
+foreach ($client-&gt;messages-&gt;batches-&gt;resultsStream($batch-&gt;id) as $entry) {
+    if ($entry-&gt;result-&gt;type === 'succeeded') {  // or 'errored', 'canceled', 'expired'
+        echo $entry-&gt;customID, ': ', $entry-&gt;result-&gt;message-&gt;stopReason, &quot;\n&quot;;
+    }
+}
 </code></pre>
+<p>Write the key as <code>customID</code> or <code>custom_id</code>. <code>customId</code> goes out as written, so the request has no <code>custom_id</code>. The property on a result is <code>customID</code>. Results arrive in any order, so match them on <code>$entry-&gt;customID</code>. <code>resultsStream()</code> is the only results method; <code>results()</code> doesn't exist. <code>-&gt;beta-&gt;messages-&gt;batches</code> has the same names, and takes <code>betas:</code> on both <code>create()</code> and <code>resultsStream()</code>.</p>
 <hr /></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

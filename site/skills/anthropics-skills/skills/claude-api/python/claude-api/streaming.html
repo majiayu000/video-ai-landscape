@@ -111,12 +111,12 @@
 <h2>Handling Different Content Types</h2>
 <p>Claude may return text, thinking blocks, or tool use. Handle each appropriately:</p>
 <blockquote>
-<p><strong>Fable 5 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / Opus 4.7 / Opus 4.6:</strong> Use <code>thinking: {type: "adaptive"}</code>. On Claude Opus 5.5 and Claude Opus 5 adaptive is also what you get by omitting <code>thinking</code> entirely (Claude Opus 5.5 accepts no other setting - <code>disabled</code> and <code>budget_tokens</code> both 400). On older models, use <code>thinking: {type: "enabled", budget_tokens: N}</code> instead.</p>
+<p><strong>Fable / Mythos 5/5.1/5.2 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / Opus 4.7 / Opus 4.6:</strong> Use <code>thinking: {type: "adaptive"}</code>. On Claude Opus 5.5 and Claude Opus 5 adaptive is also what you get by omitting <code>thinking</code> entirely (Claude Opus 5.5 accepts no other setting - <code>disabled</code> and <code>budget_tokens</code> both 400). On older models, use <code>thinking: {type: "enabled", budget_tokens: N}</code> instead.</p>
 </blockquote>
 <pre><code class="language-python">with client.messages.stream(
     model=&quot;claude-opus-5-5&quot;,
     max_tokens=64000,
-    thinking={&quot;type&quot;: &quot;adaptive&quot;, &quot;display&quot;: &quot;summarized&quot;},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    thinking={&quot;type&quot;: &quot;adaptive&quot;, &quot;display&quot;: &quot;summarized&quot;},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Analyze this problem&quot;}]
 ) as stream:
     for event in stream:
@@ -134,7 +134,7 @@
 </code></pre>
 <hr />
 <h2>Streaming with Tool Use</h2>
-<p>The Python tool runner supports streaming: pass <code>stream=True</code> to <code>client.beta.messages.tool_runner(...)</code> and each iteration yields a stream you consume event-by-event, with <code>get_final_message()</code> for the accumulated message per turn (see <code>shared/tool-use-concepts.md</code> -&gt; Tool Runner vs Manual Loop). Declare tool-runner tools with <code>@beta_tool(eager_input_streaming=True)</code> so their inputs stream as they are generated (default rule: <code>shared/tool-use-concepts.md</code> -&gt; Eager input streaming). The runner never calls your function on unparseable input; the <code>ValueError</code> surfaces while you iterate the per-turn stream, so wrap the <code>for ... in runner</code> loop and, on failure, restart a new runner from a history you mirror while iterating, in this order for each yielded stream: take <code>message = stream.get_final_message()</code>, append it (the assistant turn), then check its <code>stop_reason</code> - on <code>max_tokens</code> with a <code>tool_use</code> present or on <code>refusal</code>, stop right there and never call <code>generate_tool_call_response()</code> for that turn (it executes the tools) - and only for a turn that continues append <code>runner.generate_tool_call_response()</code> (the matching <code>tool_result</code> user turn), exactly as <code>tool-use.md</code> does to resume <code>pause_turn</code>. The Python runner exposes no <code>params</code> read, a consumed runner cannot be iterated again, and a history missing the tool-result half of a continued turn is rejected by the API. <code>pause_turn</code> you resume yourself; a truncated text answer is simply the final message.</p>
+<p>The Python tool runner supports streaming: pass <code>stream=True</code> to <code>client.beta.messages.tool_runner(...)</code> and each iteration yields a stream you consume event-by-event, with <code>get_final_message()</code> for the accumulated message per turn (see <code>shared/tool-use-concepts.md</code> -&gt; Tool Runner vs Manual Loop). Declare tool-runner tools with <code>@beta_tool(eager_input_streaming=True)</code> so their inputs stream as they are generated (default rule: <code>shared/tool-use-concepts.md</code> -&gt; Eager input streaming). The runner never calls your function on unparseable input; the <code>ValueError</code> surfaces while you iterate the per-turn stream, so wrap the <code>for ... in runner</code> loop and, on failure, restart a new runner from a history you mirror while iterating, in this order for each yielded stream: take <code>message = stream.get_final_message()</code>, append it (the assistant turn), then check its <code>stop_reason</code> - unless it is <code>tool_use</code> or <code>pause_turn</code> (for example <code>max_tokens</code>, <code>model_context_window_exceeded</code> or <code>refusal</code>), stop right there and never call <code>generate_tool_call_response()</code> for that turn (it executes the tools) - and only for a turn that continues append <code>runner.generate_tool_call_response()</code> (the matching <code>tool_result</code> user turn) when it is not <code>None</code> (a paused turn has none). The Python runner exposes no <code>params</code> read, a consumed runner cannot be iterated again, and a history missing the tool-result half of a continued turn is rejected by the API. From <code>anthropic</code> 1.1.0 the runner resumes <code>pause_turn</code> itself (earlier releases: <code>tool-use.md</code> -&gt; Server tools with the tool runner); a truncated text answer is simply the final message.</p>
 <p>Use the manual-loop pattern below only when you're not using the tool runner and need per-token streaming with tools. Set <code>eager_input_streaming: True</code> on each user-defined tool. With eager streaming the server no longer validates the input: the Python SDK's tolerant parser returns a partial object for a truncated input (check <code>stop_reason == "max_tokens"</code>) and can return a silently truncated one for malformed JSON (validate the parsed input before running the tool); only JSON it cannot parse at all raises <code>ValueError</code> <strong>from the stream iterator</strong>, so that guard wraps the stream, not the final-message read. Schema validation is not path validation: the model-supplied <code>path</code> is untrusted output, so confine it to a project root before writing (<code>shared/tool-use-concepts.md</code> -&gt; the text-editor security note):</p>
 <pre><code class="language-python">import json
 from pathlib import Path
@@ -191,13 +191,14 @@ while True:
         continue
 
     tool_uses = [b for b in response.content if b.type == &quot;tool_use&quot;]
-    if response.stop_reason == &quot;refusal&quot; or not tool_uses:
-        # end_turn, a text-only answer, or a refusal (which can cut a
-        # tool_use off mid-input): nothing to run
-        break
-    if response.stop_reason == &quot;max_tokens&quot;:
+    if response.stop_reason in (&quot;max_tokens&quot;, &quot;model_context_window_exceeded&quot;) and tool_uses:
         # A truncated tool input parses as a valid partial object; don't run it.
-        raise RuntimeError(&quot;tool input truncated; retry with a higher max_tokens&quot;)
+        raise RuntimeError(f&quot;tool input truncated ({response.stop_reason}); &quot;
+                           &quot;raise max_tokens or shorten the conversation&quot;)
+    if response.stop_reason != &quot;tool_use&quot; or not tool_uses:
+        # Run tools only on tool_use: any other stop, such as a refusal, can cut
+        # a tool call off. Rarely, a tool_use stop has no tool call.
+        break
 
     # The SDK's tolerant parser can return a silently truncated or mistyped
     # input (for example at an unescaped inner quote), so validate first.

@@ -105,8 +105,8 @@
 </tr>
 <tr>
 <td>Go</td>
-<td><code>go get github.com/anthropics/anthropic-sdk-go</code></td>
-<td><code>import anthropicaws "github.com/anthropics/anthropic-sdk-go/aws"</code> -&gt; <code>anthropicaws.NewClient(ctx, anthropicaws.ClientConfig{})</code></td>
+<td><code>go get github.com/anthropics/anthropic-sdk-go/v2</code></td>
+<td><code>import anthropicaws "github.com/anthropics/anthropic-sdk-go/v2/aws"</code> -&gt; <code>anthropicaws.NewClient(ctx, anthropicaws.ClientConfig{})</code></td>
 </tr>
 <tr>
 <td>C#</td>
@@ -115,18 +115,23 @@
 </tr>
 <tr>
 <td>Java</td>
-<td>See SDK repo in <code>shared/live-sources.md</code></td>
-<td>See SDK repo in <code>shared/live-sources.md</code></td>
+<td><code>com.anthropic:anthropic-java-aws</code>, beside <code>anthropic-java</code> at the same version</td>
+<td><code>import com.anthropic.aws.backends.AwsBackend;</code> -&gt; <code>AnthropicOkHttpClient.builder().backend(AwsBackend.fromEnv()).build()</code></td>
 </tr>
 <tr>
 <td>Ruby</td>
 <td><code>gem install anthropic aws-sdk-core</code></td>
-<td>See SDK repo in <code>shared/live-sources.md</code></td>
+<td><code>Anthropic::AWSClient.new(aws_region: "...", workspace_id: "...")</code>, or <code>Anthropic::AWSClient.new</code> with the two values below in the environment. <code>AWS</code> is in capitals: <code>AwsClient</code> is a <code>NameError</code></td>
 </tr>
 <tr>
 <td>PHP</td>
 <td><code>composer require anthropic-ai/sdk aws/aws-sdk-php</code></td>
-<td>See SDK repo in <code>shared/live-sources.md</code></td>
+<td><code>new Anthropic\Aws\Client(awsRegion: '...', workspaceId: '...')</code>, or <code>new Anthropic\Aws\Client()</code> with the two values below in the environment</td>
+</tr>
+<tr>
+<td><code>ant</code> CLI</td>
+<td>See <code>shared/anthropic-cli.md</code> -&gt; Install and auth</td>
+<td>No client to construct: with the two values below set, <code>ant</code> commands other than <code>ant beta:worker</code> go to Claude Platform on AWS. A missing workspace ID doesn't throw, so confirm with <code>ant auth status</code></td>
 </tr>
 </tbody>
 </table>
@@ -167,7 +172,7 @@ client.messages.create(
 <p>Endpoint pattern: <code>https://aws-external-anthropic.{region}.api.aws/v1/...</code>. Requests are SigV4-signed with service name <code>aws-external-anthropic</code>.</p>
 <h2>Authentication</h2>
 <p>The client resolves AWS credentials via the standard precedence chain: explicit constructor args -&gt; environment (<code>AWS_ACCESS_KEY_ID</code>/<code>AWS_SECRET_ACCESS_KEY</code>/<code>AWS_SESSION_TOKEN</code>) -&gt; shared profile -&gt; assumed role / instance metadata.</p>
-<p><strong>Short-term API keys</strong> are also supported for cases where SigV4 isn't practical (e.g., browser, simple scripts). Mint one with the per-language token-generator package; pass it as <code>api_key</code> on the client. Lifetime is the <strong>lesser of</strong> the requested duration, the underlying credential's expiry, and <strong>12 hours</strong>. For package names and IAM details, WebFetch the Claude Platform on AWS page in <code>shared/live-sources.md</code>.</p>
+<p><strong>Short-term API keys</strong> are also supported for cases where SigV4 isn't practical (e.g., browser, simple scripts). Mint one with the per-language token-generator package; pass it as <code>api_key</code> on the client. Lifetime is the <strong>lesser of</strong> the requested duration, the underlying credential's expiry, and <strong>12 hours</strong>. For package names and IAM details, fetch the Claude Platform on AWS page in <code>shared/live-sources.md</code>.</p>
 <hr />
 <h2>What to tell users</h2>
 <ul>

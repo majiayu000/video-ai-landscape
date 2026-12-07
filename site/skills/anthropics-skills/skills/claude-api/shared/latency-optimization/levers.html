@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>levers · Anthropic 官方参照</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="levers · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization/levers">
+<meta property="og:type" content="website">
+<meta property="og:title" content="levers · Anthropic 官方参照">
+<meta property="og:description" content="levers · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/latency-optimization/levers">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="levers · Anthropic 官方参照">
+<meta name="twitter:description" content="levers · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/latency-optimization/levers.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Latency Levers - What Each One Moves, and What It Risks</h1>
+<blockquote>
+<p><strong>Reference for <code>shared/latency-optimization.md</code></strong>: one entry per lever. Read it when the guide sends you here, and go straight to the heading you need.</p>
+</blockquote>
+<hr />
+<h2>How to use an entry</h2>
+<p><strong>Fetch a lever's row before proposing it</strong> (the rows are in <code>shared/live-sources.md</code>): availability, parameters, headers, limits and prices are left to the page on purpose. A bare list of options states none of these, so it needs no fetch; a list of links checks only that each page loads. If a fetch fails, say so. Where the lever's entry names another file of this skill for those facts (<code>shared/prompt-caching.md</code>, say), use it and label its facts "cached, not verified". Otherwise state no figures: size the change as largest / medium / small.</p>
+<p><strong>The expectations below give the direction of each effect, not its size</strong>: seconds depend on the model, the workload, traffic load, time of day and the network. Where a page's general advice and a method here point different ways, say so and let the eval decide.</p>
+<p><strong>The levers come in three kinds, by what they risk</strong>, and where neither the user's request nor the profile sets an order, test them in this order: <strong>request and display settings</strong> (caching, streaming and thinking display), which aim to shorten the wait, or the part of it anyone sees, without changing what the model can do; <strong>loop and output changes</strong> (input tokens, the agent loop, output tokens), which change what the model sees or writes; and <strong>tradeoffs</strong> (fast mode, effort, model choice, thinking off, limits on the longest task), which exchange dollars, capability or answers for seconds. No kind skips the eval. How each is timed: <code>shared/latency-optimization/measuring.md</code>, "The cheapest route that can see a change".</p>
+<h2>Input tokens - give the model less to read</h2>
+<p>Every uncached input token adds to TTFT, on every call that sends it. Where the wait that matters is a first-token one, trimming the prompt is a latency lever; where it is the whole task, most of the time usually goes to writing output, and a shorter prompt mostly saves cost.</p>
+<ul>
+<li><strong>Trim it.</strong> Remove the parts of the prompt the task doesn't use. For instructions, skills and tool descriptions written for older models, run the <code>prompt-audit</code> subcommand (<code>shared/prompt-audit.md</code>); it can lengthen an under-described tool, so time its diff like any other. Send images at the resolution the task needs (the <strong>Vision</strong> row). In a long conversation, context editing (the <strong>Context Editing</strong> row) clears older content on the server; each clear restarts the cache at that point, so clear enough at once to make each restart worth it, and check recall on the eval.</li>
+<li>Context editing with a message thread: read the Message threads entry first.</li>
+<li><strong>Defer it.</strong> Tool search (the <strong>Tool Search</strong> row) keeps deferred tool definitions out of the model's context until it loads the ones it needs; skills do the same for instructions (the <strong>Skills</strong> row under Tools).</li>
+<li><strong>Make access efficient.</strong> A tool that returns the page or the fields a task needs keeps the rest of a long document out of the context; for tabular data, code execution (the <strong>Code Execution</strong> row) lets the model query a file in a sandbox.</li>
+</ul>
+<p>Each of these can add a call, or tokens elsewhere, and the model may spend turns fetching what it previously read inline, so let the eval decide which to keep. They edit <code>system</code> or <code>tools</code>, so make them between conversations (next entry).</p>
+<h2>Prompt caching and an append-only prefix</h2>
+<p>For design and placement, read <code>shared/prompt-caching.md</code> and follow its workflow, and fetch the <strong>Prompt Caching</strong> row for current durations, limits and prices; do not improvise <code>cache_control</code> markers. What matters for latency:</p>
+<ul>
+<li><strong>A cache read skips reprocessing the prefix, so TTFT drops on every call that reads it.</strong> The time saved grows with the part of the prompt that is cached: on a short prompt it can be too small to measure even where the cost saving is large, and on a long one it can be large. Where the seconds don't move, it is not a latency lever for this workload, and whether to keep it for cost is <code>cost-optimize</code>'s call.</li>
+<li><strong>Static content first, then whatever varies.</strong> The move changes the prompt, so check it on the eval.</li>
+<li><strong>Pre-warm only where the first request after a quiet spell is user-visible</strong> (<code>shared/prompt-caching.md</code> § Pre-warming the cache). A longer cache duration and keep-alives serve the same gap (<code>shared/prompt-caching.md</code> § Choosing the TTL). All three are billed: list the cost beside the seconds saved.</li>
+<li><strong>Hold the configuration steady, and keep history append-only</strong>: a change to the model, the tools or a request setting, or an edit to anything already sent, can restart the cache (<code>shared/prompt-caching.md</code> § Invalidation hierarchy). Use the append-only forms instead - a mid-conversation system message (the <strong>Mid-conversation System Messages</strong> row) rather than rewriting <code>system</code>, per-message effort rather than a top-level change. Where history has to shrink, context editing or server-side compaction restarts the cache only when it clears or summarizes, where client-side trimming on every turn restarts it every turn. If the code edits history, offer the <code>preserved-thinking-migration</code> subcommand (<code>shared/preserved-thinking-migration.md</code>; which edits the API checks: the <strong>Preserved Thinking</strong> row).</li>
+<li><strong>Verify from usage, not code review</strong> (<code>shared/prompt-caching.md</code> § Verifying cache hits); where cache reads drop for no visible cause, the <strong>Cache Diagnostics</strong> row shows what changed.</li>
+</ul>
+<h2>Message threads - stop re-sending the conversation</h2>
+<p>Caching spares the model from re-reading the prefix, but every call still uploads the whole conversation, and the API handles all of it again before the model starts. A message thread lets each call after a conversation's first send only its new messages. For the request shapes, the fields a thread holds fixed, what it doesn't support, its errors and the SDK helper, read <code>shared/message-threads.md</code> and fetch the <strong>Message Threads</strong> row; do not improvise the <code>thread</code> field. Retention is the user's decision, so link that part of the page beside the proposal. What matters for latency:</p>
+<ul>
+<li><strong>It may already be on.</strong> An SDK helper or tool runner can add <code>thread</code> itself (the page says which do), so look at a request as sent, not only at the code.</li>
+<li><strong>It moves TTFT as the client sees it, on every call after a conversation's first.</strong> The model still reads the whole conversation and a thread caches nothing, so measure it on top of caching, not instead of it.</li>
+<li><strong>It suits many calls over one growing, append-only history</strong>, with gaps between calls (tool time and the user's pauses included) shorter than a thread lasts, and something heavy to leave out: a long accumulated prompt, large payloads, a slow uplink. It can't move a one-call task, a wait measured on a task's first call, or code that rebuilds history. On short prompts expect "can't tell".</li>
+<li><strong>It holds part of the request fixed</strong>, so it clashes with a lever that changes a setting mid-conversation (a model router, a top-level change of effort or thinking, an edit to <code>system</code> or <code>tools</code>) or sends one call twice (a hedged request, a client retry). Check every lever in play against the page's field rules and its unsupported features.</li>
+<li><strong>Where it excludes a lever the workload needs</strong> (context editing and compaction are for the same long conversations), measure the two as alternatives; in a search they are alternative combinations. What the page offers in that lever's place changes what the model reads, so check recall on the eval again.</li>
+<li><strong>It can fail silently.</strong> When a continue can't go on, the whole conversation is sent again, which is slower than no thread at all, and an SDK helper may do that, or drop the thread, with no error reaching the code. Count the large requests after a conversation's first, from request bytes, and report the count beside every timing.</li>
+<li><strong>Measure whole conversations</strong>, on the eval or in the application's own timing, with caching on in both versions; the probe can't, since each continue needs the last response's ID. A session can't see an organization's settings, so first confirm from a second request's bytes that the API accepted <code>thread</code>. Start the clock before the request is sent and measure over production's uplink, or the timing misses the very thing the lever removes. Read TTFT over the calls after the first, failed continues and retries counted in, with request bytes per call beside it: bytes vary far less than seconds.</li>
+</ul>
+<h2>Agent-loop efficiency - fewer calls, and calls that overlap</h2>
+<p>For a multi-turn agent the dominant term is often the number of calls: each call pays its own TTFT.</p>
+<ul>
+<li><strong>Prefetch what the application already knows.</strong> When the first tool calls of a task are predictable, run them before the first model call and put the results in the first user turn. Measure both the typical wait and the slow tail. It adds input tokens to the calls that remain, and the first call may then think before its first output, so check time to first visible output too if anyone waits on it.</li>
+<li><strong>Return more per call.</strong> Bigger pages, or tools that accept several IDs at once, let a heavy task finish in fewer calls. Balance this against input tokens and context growth.</li>
+<li><strong>For a job whose finish time matters: run independent tasks concurrently, and pack several items into one request</strong> where the task allows. The job's time is then bounded by rate limits (the <strong>Rate Limits</strong> row). Packing changes what the model reads, so quality per item is checked on the eval.</li>
+<li><strong>Execute parallel tool calls concurrently, and return them together.</strong> Where the model calls several independent tools in one response (the <strong>Parallel Tool Use</strong> row), the latency only disappears if the application runs those calls concurrently rather than in a loop, and returns every result in a single user message, before any text. Check that the code doesn't disable parallel calls. Tools with side effects or ordering requirements may need to stay sequential.</li>
+<li><strong>Start read-only tools as their calls finish streaming.</strong> In a streamed response each tool call ends with its own <code>content_block_stop</code> event, so the loop can start an independent, read-only tool then rather than after the whole response - a deliberate exception to SKILL.md's rule of checking the stop reason before running a tool, which is why it is limited to read-only tools. Validate the parsed input against the tool's schema first, and discard the result if the response then ends with a <code>max_tokens</code> or <code>refusal</code> stop reason (SKILL.md -&gt; Defaults).</li>
+<li><strong>Run independent subtasks concurrently, as subagents.</strong> Run each piece as a separate request with its own context that returns only its finding; the task then waits for the slowest piece rather than the sum. The subagents' model and effort are a separate choice from the main agent's: match them to the subtask, and judge on the whole task's seconds, quality and cost rather than the subagent's own. Subagents can add cost, since each reads its own context, and the user's cost limit applies to the whole configuration, main agent and subagents together. Requests sent at the same moment don't share a cache (<code>shared/prompt-caching.md</code> § Concurrent-request timing).</li>
+<li><strong>Take steps off the model that don't need it.</strong> A format conversion, a lookup by key, or arithmetic the application can do needs no model call. Where a run of tool calls needs no reasoning in between, programmatic tool calling (the <strong>Programmatic Tool Calling</strong> row) lets the model write one script that makes them all, so the model isn't sampled again until it finishes. It has a fixed overhead, so a job of a few small calls, or one where each call depends on reading the last result, gains little.</li>
+<li><strong>Make slow tools faster.</strong> Cache results of repeated lookups, add timeouts, and move slow tools off the critical path where the task allows.</li>
+<li><strong>Long sessions: take compaction off the user's path.</strong> Compaction (the <strong>Compaction</strong> row) replaces older turns with a summary the model writes on the server, and writing the summary is itself a generation, so the main lever is <em>which turn waits for it</em>. At a token threshold, the request that crosses it writes the summary first. Where the page offers an on-demand form, a separate request sent in the background, while there is still room, returns the summary and no turn waits. Compaction changes what the model sees, so check recall on the eval.</li>
+<li>Compaction with a message thread: read the Message threads entry first.</li>
+</ul>
+<h2>Output tokens - less to wait for</h2>
+<p>The model writes output tokens one at a time, so every token it doesn't write - thinking included - comes off the time to finish.</p>
+<ul>
+<li><strong>Specify the output shape</strong>, ideally with an example, and the model stops narrating its way to the answer. For an agent, a tool the model calls to submit its final answer, whose schema is the output, is the tightest shape. Put what the user acts on first, so the early tokens are useful. A shape can also cut content the task needs, so validate it on the eval. In a multi-turn agent, shorter replies change what the user sees, and so can change what happens next: measure that on an eval whose user turns respond to the replies.</li>
+<li><strong>Enforce the shape with structured outputs</strong> where a free-text answer would come with a preamble or need parsing (the <strong>Structured Outputs</strong> row). A new or changed schema pays a one-time wait while its grammar compiles, and a compiled grammar stays cached only for a while after its last use, so keep schemas and the tool set stable and don't generate schemas per request; changing the format mid-conversation also invalidates the prompt cache.</li>
+<li><strong>No commentary between tool calls.</strong> Where nobody reads the text an agent writes between tool calls, an instruction not to write it is a candidate to test. It can cost quality, since commentary can help keep the model on track on long tasks. On models that write progress updates (the <strong>Thinking</strong> row lists them) those notes come back as thinking blocks, so read the target model's section in <code>shared/model-migration.md</code> first.</li>
+<li><strong>Reasoning requested in the reply</strong> - "show your thinking", or a reasoning field in the output - adds output tokens and, on some models, risks a refusal; <code>prompt-audit</code> has the row and the replacement.</li>
+</ul>
+<h2>Fast mode - faster output for dollars</h2>
+<p>Fast mode (the <code>speed</code> field on a request) is the first of the tradeoffs because it runs the same model, so it buys speed with dollars rather than capability. Fetch the <strong>Fast Mode</strong> row before proposing it. Read from the page what it speeds up; how it is rate-limited and whether fast and standard speed share cached prefixes (if they don't, a fallback to standard speed on a 429 is also a cold cache, so plan for 429s); what the price multiplier applies to; and what it can't be combined with.</p>
+<p>Measure it on your own workload. Its cost counts against the user's cost limit, and wherever it is reported, what the changes that add no cost give on their own is shown beside it. In an answer to a question about it, name in one sentence the changes that add no cost and move the same term (fewer output tokens, through an output shape or a lower effort level, which need the eval as much as it does), so that the paid lever isn't the only answer.</p>
+<h2>Effort - how much the model works</h2>
+<p>Effort sets how many tokens the model spends - thinking, text and tool calls, in proportions that differ by model - and in a loop it usually changes the number of calls too. A lower level trades some capability for fewer tokens, which shortens each call and leaves output speed about where it was. Sweep on the eval (mechanics: <code>shared/cost-optimization.md</code> § Effort and budgets); for seconds, interleave the levels in time rather than finishing one level before starting the next (<code>shared/latency-optimization/measuring.md</code>, "Comparing two versions").</p>
+<ul>
+<li><strong>Sweep only the levels the model accepts</strong> with the <code>thinking</code> setting the code sends, above the default as well as below (the <strong>Effort Parameter</strong> row; SKILL.md -&gt; Thinking &amp; Effort). A higher level is a lever that costs money: what it adds per task counts against the user's cost limit. Defaults differ between models, so set effort explicitly.</li>
+<li><strong>Vary effort between user turns without breaking the cache.</strong> When some turns of a conversation are routine and some hard, raise effort only for the turns that need it, with the per-message form, which keeps the cached prefix. Something has to decide which turns are hard: the task type where the application knows it, or a classifier, whose own wait and mistakes count. When a change takes effect and its restrictions: the <strong>Per-message Effort</strong> row.</li>
+</ul>
+<h2>Model selection - a different speed, a different ceiling</h2>
+<p>Take the candidates from the fetched lineup (the <strong>Models Overview</strong> row), above the current model as well as below. A smaller model usually has a shorter TTFT and a higher output speed, but <strong>a faster model isn't automatically a faster task</strong>: one that writes several times as many tokens or takes more calls can give the speed back, one that thinks before its first output gives a later first visible output even with a shorter TTFT, and a more capable one sometimes finishes in fewer turns. So compare candidates in seconds per completed task, on the eval, with output tokens per task beside them. A larger model is a lever that costs money: what it adds per task counts against the user's cost limit.</p>
+<ul>
+<li><strong>Choose the model per conversation, not within it.</strong> Different kinds of traffic can run different models. A router that switches models inside one conversation starts the cache over and, for many pairs of models, drops the earlier model's thinking (<code>shared/preserved-thinking-migration/causes.md</code> § Switching models mid-conversation); change effort within a conversation instead.</li>
+<li><strong>It is a migration.</strong> Before timing a candidate, apply that model's breaking changes from <code>shared/model-migration.md</code> in a test runner or behind a flag, so it runs as it would ship; the full <code>migrate</code> workflow is for the model the user then moves to.</li>
+</ul>
+<h2>Thinking off - the steepest capability trade</h2>
+<p>Some models accept a setting that turns thinking off, or turns off up-front thinking, at some effort levels; others reject it (the <strong>Thinking</strong> row; SKILL.md -&gt; Thinking &amp; Effort). Turning thinking off removes the thinking tokens, so it usually shortens the task - but it can cost a large share of quality, and some models move reasoning into the visible reply, so watch output tokens too. Turning off only up-front thinking is a lever on time to first visible output: it helps only where replies would open with a long think, and it can cost quality too. These settings may not combine with per-message effort (the <strong>Per-message Effort</strong> row's page says which).</p>
+<h2>Limits, retries and hedges - bounding the slowest tasks</h2>
+<p>The levers above shorten the typical task and its p90, but none of them bounds the slowest tasks (p99). Which lever here fits depends on why the slow tasks are slow, so find that out first (<code>shared/latency-optimization/measuring.md</code>, "Match the change to the percentile").</p>
+<p>Limits come in two kinds: a <strong>stop</strong> is enforced from outside the model, by the code or the API, and the model can't see it; a <strong>signal</strong> is a count the model can see and pace itself to, and nothing enforces it.</p>
+<table>
+<thead>
+<tr>
+<th>Counts</th>
+<th>Stop</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tokens</td>
+<td><code>max_tokens</code> (one response, by the API)</td>
+<td>A task budget (across the loop)</td>
+</tr>
+<tr>
+<td>Calls</td>
+<td>A cap on calls per task (by the code)</td>
+<td>A last-call message</td>
+</tr>
+<tr>
+<td>Seconds</td>
+<td>A task timeout (by the code)</td>
+<td>The elapsed time shown to the model</td>
+</tr>
+</tbody>
+</table>
+<p>The two kinds work best together: a stop alone ends the task with no answer, and a signal alone doesn't hold when a call stalls. Pick the limit that matches the problem: seconds when a user is waiting, calls when loops are the risk, and tokens when replies run long. Set each above what healthy tasks need, first count how many recorded tasks it would have ended and how many of those were answered right, and check the eval, since pressure to finish can cost quality and a stop that fires costs an answer. A stop set there rarely moves p50 or p90; it is judged on the worst case. Before any signal the model sees, read the target model's section in <code>shared/model-migration.md</code>: some models read harness text inside or straight after a tool result as a possible prompt injection.</p>
+<ul>
+<li><code>max_tokens</code> <strong>is a backstop, not a tuning knob.</strong> With thinking on it covers thinking and tool calls as well as text, so a low cap can end a request before any answer is written (the full rule: <code>shared/cost-optimization.md</code> § Output tokens). Where the <strong>Reduce Latency</strong> row's page suggests it as an output limit, use it only as this backstop.</li>
+<li><strong>A task budget</strong> is one allowance shared by every request in the loop, which the model sees counting down (the <strong>Task Budgets</strong> row; how to set it: <code>shared/cost-optimization.md</code> § Effort and budgets). It limits seconds only indirectly, one that's too tight can make the model stop early or scale the task down, and a mid-task change invalidates the cache. It suits unattended loops.</li>
+<li><strong>A cap on calls, with a last-call message before it.</strong> A cap is a crude stop for a loop that never finishes; tell the model on the turn before it that its next call is its last, so it answers rather than being cut off. Place it the way the clock is placed (next bullet): as a new message, or, in the in-message form, at the end of each of that turn's tool results.</li>
+<li><strong>Tell the model that time matters, and show it the elapsed time.</strong> These two prompt changes aim at the typical task, not only the tail. The recipe, placement and measured effect are on the <strong>Cost Optimization</strong> row's page; where your placement differs from the one the page measured, its figures don't carry over. Show the elapsed time, against any limit, appended after the newest user message, never by rewriting earlier content, so the cached prefix still matches. The preferred form is a new message, a mid-conversation system message where the model accepts one (the <strong>Mid-conversation System Messages</strong> row); otherwise use the page's in-message form, at the end of the newest user message, and leave each earlier clock as sent.</li>
+<li><strong>Client timeouts, retries and rate-limit headroom.</strong> Check the SDK's timeout and retry settings against the latency target (SKILL.md -&gt; Other API Surfaces, Client config; the <strong>Errors</strong> row for what is retried), and keep rate-limit headroom (the <strong>Rate Limits</strong> row) so 429 retries don't become the tail.</li>
+<li><strong>Hedged requests</strong> - a second attempt started at a deadline, keeping whichever finishes first. It is expected to help mainly where slow tasks come from sampling variance or stalls, since where they are slow because they are long the second attempt is long too. Each task that reaches the deadline pays for a second attempt (less if the slower one is cancelled), so the extra cost grows with the share of tasks that reach it. Use it only for operations safe to run twice.</li>
+</ul>
+<h2>What the user sees while waiting - streaming and thinking display</h2>
+<p>These levers change how long the wait feels more than how long it is. Measure them on the time until the user first sees anything, keep time to first text and time to finish beside it, since a display setting can make the answer itself arrive later, and run the eval as for any other lever.</p>
+<ul>
+<li><strong>Streaming user-facing requests</strong> (the <strong>Streaming</strong> row). It lets the reader start at the first visible output instead of the last.</li>
+<li><strong>Fill the thinking phase.</strong> When the model thinks first, a streamed response can open with seconds of nothing. The <code>display</code> field on the thinking configuration decides what streams meanwhile: nothing readable, which can start the final text sooner (the thinking still runs in full; what can start sooner is the text after it); a readable summary, for a chat UI; or the short progress notes some models write between tool calls, for an agent UI (values, models and defaults: the <strong>Thinking</strong> row). A status line naming the current tool, or in a voice product a short spoken holding phrase when a tool call starts, fills the same gap from the application's side.</li>
+<li><strong>Act on long tool inputs as they stream.</strong> With eager input streaming (the <strong>Fine-grained Tool Streaming</strong> row) on user-defined tools, an application can show a long input while the model is still writing it. The input can arrive as invalid JSON, so follow the rule in SKILL.md -&gt; Defaults before running the tool. Keep anything shown early to actions that can be undone.</li>
+</ul>
+<h2>Levers this file doesn't name</h2>
+<p>When the user is exploring, asks what's left, or wants a search, fetch the <strong>Release Notes</strong> row and the <strong>Features Overview</strong> row and scan them (in the release notes, the entries dated since the model the code runs now was released) for any feature, model or setting that isn't here and could mean fewer calls, a shorter TTFT, fewer output tokens, faster output, or less time outside the model. Both pages are long: use the web fetch tool with the row's lookup text, or save the page to a file and search it, rather than reading it whole into the conversation. Treat a find as a candidate like any other: read its own page, place it among the three kinds ("How to use an entry") by what it changes, and hold it to the same eval rule. Say what was scanned: which pages, and the span of dates actually read.</p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

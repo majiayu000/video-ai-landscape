@@ -89,7 +89,7 @@
 </ul>
 <pre><code class="language-bash">curl -fsSL https://api.anthropic.com/v1/deployments \
   -H &quot;x-api-key: $ANTHROPIC_API_KEY&quot; \
-  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;anthropic-version: 2026-10-21&quot; \
   -H &quot;anthropic-beta: managed-agents-2026-04-01&quot; \
   -H &quot;content-type: application/json&quot; \
   -d @- &lt;&lt;EOF
@@ -182,12 +182,12 @@ for run in client.beta.deployment_runs.list(deployment_id=deployment.id, has_err
   &quot;deployment_id&quot;: &quot;depl_01xyz&quot;,
   &quot;trigger_context&quot;: { &quot;type&quot;: &quot;schedule&quot;, &quot;scheduled_at&quot;: &quot;2026-05-09T00:00:00Z&quot; },
   &quot;session_id&quot;: null,
-  &quot;error&quot;: { &quot;type&quot;: &quot;environment_archived&quot;, &quot;message&quot;: &quot;environment `env_01abc` is archived&quot; },
+  &quot;error&quot;: { &quot;type&quot;: &quot;environment_archived_error&quot;, &quot;message&quot;: &quot;environment `env_01abc` is archived&quot; },
   &quot;agent&quot;: { &quot;type&quot;: &quot;agent&quot;, &quot;id&quot;: &quot;agent_01ghi789&quot;, &quot;version&quot;: 3 },
   &quot;created_at&quot;: &quot;2026-05-09T00:00:01Z&quot;
 }
 </code></pre>
-<p>Error types include <code>environment_archived</code>, <code>agent_archived</code>, <code>vault_not_found</code>, <code>session_rate_limited</code>, and <code>service_unavailable</code>.</p>
+<p>Error types include <code>environment_archived_error</code>, <code>agent_archived_error</code>, <code>vault_not_found_error</code>, <code>vault_archived_error</code>, <code>session_rate_limited_error</code>, and <code>unknown_error</code>.</p>
 <p>The outcome of each <strong>scheduled</strong> run (started/succeeded/failed) and each deployment lifecycle change (created/updated/paused/unpaused/archived/deleted) is also delivered as a webhook event - see <code>shared/managed-agents-webhooks.md</code> for the <code>deployment.*</code> and <code>deployment_run.*</code> event types - so you can react without polling. Manual runs do <strong>not</strong> emit <code>deployment_run.*</code> webhook events.</p>
 <h2>Lifecycle: pause / unpause / archive</h2>
 <table>
@@ -219,8 +219,9 @@ for run in client.beta.deployment_runs.list(deployment_id=deployment.id, has_err
 <p>Raw HTTP: <code>POST /v1/deployments/{deployment_id}/pause</code> (likewise <code>/unpause</code>, <code>/archive</code>).</p>
 <h3>Failure behavior</h3>
 <ul>
-<li><strong>Rate-limited:</strong> recorded immediately as a <code>session_rate_limited</code> run, <strong>no retry</strong> - the schedule simply tries again at the next occurrence. (Rate limits on API calls <em>inside</em> a session are handled by the session itself.)</li>
-<li><strong>Other failed runs</strong> (e.g. <code>environment_archived</code>, <code>vault_not_found</code>, <code>service_unavailable</code>): the run records the <code>error.type</code> - monitor runs and fix the referenced resource, or pause the deployment.</li>
+<li><strong>Rate-limited:</strong> recorded immediately as a <code>session_rate_limited_error</code> run, <strong>no retry</strong> - the schedule simply tries again at the next occurrence. (Rate limits on API calls <em>inside</em> a session are handled by the session itself.)</li>
+<li><strong>Archived subagent:</strong> the next trigger records a failed run with <code>agent_archived_error</code> and pauses the deployment. Remove or replace the subagent when you update the agent, then update the deployment with the same agent ID in <code>agent</code> to move it to the agent's latest version (a deployment keeps its version even when the agent changes), then unpause.</li>
+<li><strong>Other unrecoverable session-creation errors</strong> (e.g. <code>environment_archived_error</code>, <code>vault_archived_error</code>, <code>vault_not_found_error</code>): the trigger records a failed run and <strong>pauses the deployment</strong>; <code>paused_reason.error.type</code> mirrors the run's <code>error.type</code>. Fix the referenced resource or update the deployment to use another one, then unpause.</li>
 <li><strong>Agent archived:</strong> the deployment is automatically <strong>archived</strong> (terminal) in the same operation. <strong>Agent deleted:</strong> the next scheduled trigger detects the missing agent and archives the deployment then. Either way no deployment run is recorded, and no further sessions are created.</li>
 </ul>
 <h2>Manual runs</h2>

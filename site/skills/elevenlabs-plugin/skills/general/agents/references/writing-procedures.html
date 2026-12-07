@@ -193,6 +193,7 @@
 <ul>
 <li>Only <code>ask</code> waits for the user. Every other step runs immediately and control moves to the next step within the same turn. There is no step that stops the turn other than <code>ask</code>; use <code>end_call</code> to end the conversation.</li>
 <li>Reaching the end of a procedure does not end the turn. The agent returns to its normal behavior with the turn still open and may say more.</li>
+<li>Manually authored workflow edges cannot connect to or from a structured procedure. Use a <code>sub_procedure</code> step to chain structured procedures; entry from a matching trigger and completion are platform-managed.</li>
 <li><code>ask</code>, <code>tell</code>, and <code>say</code> steps have no tools. Do not write "do not call tools" into them.</li>
 <li>Decisions made inside a <code>branch</code> arm are not remembered by later steps. Persist anything needed downstream with a tool call or a dynamic variable.</li>
 </ul>

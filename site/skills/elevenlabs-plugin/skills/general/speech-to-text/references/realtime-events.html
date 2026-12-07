@@ -394,6 +394,40 @@
 </tr>
 </tbody>
 </table>
+<h3>redacted_transcript</h3>
+<p>Redacted version of a committed segment. Sent when the connection includes <code>entity_redaction</code>.</p>
+<pre><code class="language-json">{
+  &quot;message_type&quot;: &quot;redacted_transcript&quot;,
+  &quot;text&quot;: &quot;My name is Alice.&quot;,
+  &quot;redacted_text&quot;: &quot;My name is {NAME_0}.&quot;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>message_type</code></td>
+<td>string</td>
+<td><code>"redacted_transcript"</code></td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>Committed transcript text that entities were redacted from</td>
+</tr>
+<tr>
+<td><code>redacted_text</code></td>
+<td>string</td>
+<td>Committed text with each redacted entity replaced by a marker</td>
+</tr>
+</tbody>
+</table>
 <h2>Error Events</h2>
 <h3>error</h3>
 <p>Sent when an error occurs.</p>
@@ -472,25 +506,22 @@
 <p>WebSocket connection closed (standard WebSocket close frame with code and reason).</p>
 <h2>Event Handling Examples</h2>
 <h3>Python</h3>
-<p>The Python SDK abstracts the wire protocol. You can use <code>event.type</code> (not <code>message_type</code>) when using the SDK's event objects:</p>
-<pre><code class="language-python">async for event in connection:
-    if event.type == &quot;session_started&quot;:
-        print(f&quot;Session: {event.session_id}&quot;)
-    elif event.type == &quot;partial_transcript&quot;:
-        print(f&quot;Partial: {event.text}&quot;)
-    elif event.type == &quot;final_transcript&quot;:
-        print(f&quot;Stable segment: {event.text}&quot;)
-    elif event.type == &quot;committed_transcript&quot;:
-        print(f&quot;Final: {event.text}&quot;)
-    elif event.type == &quot;committed_transcript_with_timestamps&quot;:
-        for word in event.words:
-            print(f&quot;  {word.text}: {word.start}s - {word.end}s&quot;)
-    elif event.type == &quot;edited_transcript&quot;:
-        print(f&quot;Edited: {event.edited_text}&quot;)
-    elif event.type == &quot;error&quot;:
-        print(f&quot;Error: {event.error}&quot;)
-    elif event.type == &quot;invalid_request&quot;:
-        print(f&quot;Connection rejected: {event.error}&quot;)
+<p>The Python SDK uses <code>RealtimeEvents</code> members matching the <code>message_type</code> values. Each callback receives the event payload as a dict. <code>ERROR</code> also fires for every specific error event, so register it to catch all failures:</p>
+<pre><code class="language-python">from elevenlabs import RealtimeEvents
+
+def on_committed_with_timestamps(data):
+    for word in data.get(&quot;words&quot;, []):
+        print(f&quot;  {word['text']}: {word['start']}s - {word['end']}s&quot;)
+
+connection.on(RealtimeEvents.SESSION_STARTED, lambda data: print(f&quot;Session: {data.get('session_id')}&quot;))
+connection.on(RealtimeEvents.PARTIAL_TRANSCRIPT, lambda data: print(f&quot;Partial: {data.get('text', '')}&quot;))
+connection.on(RealtimeEvents.FINAL_TRANSCRIPT, lambda data: print(f&quot;Stable segment: {data.get('text', '')}&quot;))
+connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT, lambda data: print(f&quot;Final: {data.get('text', '')}&quot;))
+connection.on(RealtimeEvents.COMMITTED_TRANSCRIPT_WITH_TIMESTAMPS, on_committed_with_timestamps)
+connection.on(RealtimeEvents.EDITED_TRANSCRIPT, lambda data: print(f&quot;Edited: {data.get('edited_text', '')}&quot;))
+connection.on(RealtimeEvents.INVALID_REQUEST, lambda data: print(f&quot;Connection rejected: {data.get('error')}&quot;))
+connection.on(RealtimeEvents.ERROR, lambda data: print(f&quot;Error: {data.get('error')}&quot;))
+connection.on(RealtimeEvents.CLOSE, lambda: print(&quot;Connection closed&quot;))
 </code></pre>
 <h3>JavaScript</h3>
 <p>The JavaScript SDK uses event names matching the <code>message_type</code> values:</p>

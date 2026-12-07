@@ -92,6 +92,8 @@ client = anthropic.Anthropic()
 # Explicit API key (only when you must inject a specific key)
 client = anthropic.Anthropic(api_key=&quot;your-api-key&quot;)
 
+client = anthropic.Anthropic(default_headers={&quot;anthropic-workspace-id&quot;: &quot;wrkspc_...&quot;})  # key not scoped to one workspace
+
 # Async client
 async_client = anthropic.AsyncAnthropic()
 </code></pre>
@@ -262,17 +264,17 @@ print(response.usage.input_tokens)                 # uncached tokens (full cost)
 <hr />
 <h2>Extended Thinking</h2>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>thinking</code> (or send <code>{"type": "adaptive"}</code>, which is equivalent); <code>{"type": "disabled"}</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>output_config.effort</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>thinking</code> runs adaptive (<code>{"type": "adaptive"}</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>{"type": "disabled"}</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Claude Haiku 5.5:</strong> adaptive thinking only, on by default; <code>budget_tokens</code> returns a 400.
 <strong>Older models:</strong> Use <code>thinking: {type: "enabled", budget_tokens: N}</code> (must be &lt; <code>max_tokens</code>, min 1024).</p>
 </blockquote>
-<pre><code class="language-python"># Fable 5 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
+<pre><code class="language-python"># Fable / Mythos 5/5.1/5.2 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
 response = client.messages.create(
     model=&quot;claude-opus-5-5&quot;,
     max_tokens=16000,
-    thinking={&quot;type&quot;: &quot;adaptive&quot;, &quot;display&quot;: &quot;summarized&quot;},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    thinking={&quot;type&quot;: &quot;adaptive&quot;, &quot;display&quot;: &quot;summarized&quot;},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
     output_config={&quot;effort&quot;: &quot;high&quot;},  # low | medium | high | xhigh | max
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Solve this step by step...&quot;}]
 )
@@ -328,7 +330,7 @@ message = raw.parse()  # the Message object messages.create() would have returne
 </code></pre>
 <hr />
 <h2>Multi-Turn Conversations</h2>
-<p>The API is stateless - send the full conversation history each time.</p>
+<p>The API is stateless - send the full conversation history each time (unless you use a message thread: <code>shared/message-threads.md</code>).</p>
 <pre><code class="language-python">class ConversationManager:
     &quot;&quot;&quot;Manage multi-turn conversations with the Claude API.&quot;&quot;&quot;
 
@@ -376,7 +378,7 @@ response2 = conversation.send(&quot;What's my name?&quot;)  # Claude remembers &
 <hr />
 <h3>Compaction (long conversations)</h3>
 <blockquote>
-<p><strong>Beta, Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.</strong> When conversations approach the 200K context window, compaction automatically summarizes earlier context server-side. The API returns a <code>compaction</code> block; you must pass it back on subsequent requests - append <code>response.content</code>, not just the text.</p>
+<p><strong>Beta, Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.</strong> When input tokens reach the compaction trigger (default 150K), compaction automatically summarizes earlier context server-side. The API returns a <code>compaction</code> block; you must pass it back on subsequent requests - append <code>response.content</code>, not just the text.</p>
 </blockquote>
 <pre><code class="language-python">import anthropic
 
@@ -449,12 +451,12 @@ print(chat(&quot;Now add rate limiting and error handling&quot;))
     print(f&quot;Category: {response.stop_details.category}&quot;)   # e.g. &quot;cyber&quot;, &quot;bio&quot;, &quot;reasoning_extraction&quot;, &quot;frontier_llm&quot;, or None - see docs for the full set
     print(f&quot;Explanation: {response.stop_details.explanation}&quot;)
 </code></pre>
-<h3>Refusal Fallbacks (Claude Fable 5.1) - opt in by default</h3>
-<p>Fallbacks are <strong>opt-in</strong>: without them a refused request simply stops. Include the server-side <code>fallbacks</code> parameter in <code>claude-fable-5-1</code> code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
+<h3>Refusal Fallbacks (Claude Fable 5.2) - opt in by default</h3>
+<p>Fallbacks are <strong>opt-in</strong>: without them a refused request simply stops. Include the server-side <code>fallbacks</code> parameter in <code>claude-fable-5-2</code> code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
 <pre><code class="language-python">response = client.beta.messages.create(
-    model=&quot;claude-fable-5-1&quot;,
+    model=&quot;claude-fable-5-2&quot;,
     max_tokens=16000,
-    betas=[&quot;server-side-fallback-2026-06-01&quot;],
+    betas=[&quot;server-side-fallback-2026-07-01&quot;],
     fallbacks=[{&quot;model&quot;: &quot;claude-opus-4-8&quot;}],
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot;}],
 )
@@ -472,7 +474,7 @@ fallback_ran = any(
 if fallback_ran and response.stop_reason != &quot;refusal&quot;:
     print(f&quot;Served by {response.model}&quot;)
 </code></pre>
-<p>A <code>stop_reason: "refusal"</code> on the final response means the whole chain refused. The header must be exactly <code>server-side-fallback-2026-06-01</code> <strong>for this array form</strong>; the newer <code>fallbacks: "default"</code> scalar form uses <code>server-side-fallback-2026-07-01</code> instead (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features), and pairing either header with the other form returns a 400. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry - register the client-side <code>BetaRefusalFallbackMiddleware</code> on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p>A <code>stop_reason: "refusal"</code> on the final response means the whole chain refused. This array form takes <code>server-side-fallback-2026-06-01</code> or <code>-2026-07-01</code>; the <code>fallbacks: "default"</code> scalar form needs <code>-2026-07-01</code> (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features). Any other <code>server-side-fallback-*</code> value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side <code>BetaRefusalFallbackMiddleware</code> on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Cost Optimization Strategies</h2>
 <h3>1. Use Prompt Caching for Repeated Context</h3>
@@ -520,42 +522,6 @@ simple_response = client.messages.create(
 
 estimated_input_cost = count_response.input_tokens * 0.000004  # $4/1M tokens
 print(f&quot;Estimated input cost: ${estimated_input_cost:.4f}&quot;)
-</code></pre>
-<hr />
-<h2>Retry with Exponential Backoff</h2>
-<blockquote>
-<p><strong>Note:</strong> The Anthropic SDK automatically retries rate limit (429) and server errors (5xx) with exponential backoff. You can configure this with <code>max_retries</code> (default: 2). Only implement custom retry logic if you need behavior beyond what the SDK provides.</p>
-</blockquote>
-<pre><code class="language-python">import time
-import random
-import anthropic
-
-def call_with_retry(
-    client: anthropic.Anthropic,
-    max_retries: int = 5,
-    base_delay: float = 1.0,
-    max_delay: float = 60.0,
-    **kwargs
-):
-    &quot;&quot;&quot;Call the API with exponential backoff retry.&quot;&quot;&quot;
-    last_exception = None
-
-    for attempt in range(max_retries):
-        try:
-            return client.messages.create(**kwargs)
-        except anthropic.RateLimitError as e:
-            last_exception = e
-        except anthropic.APIStatusError as e:
-            if e.status_code &gt;= 500:
-                last_exception = e
-            else:
-                raise  # Client errors (4xx except 429) should not be retried
-
-        delay = min(base_delay * (2 ** attempt) + random.uniform(0, 1), max_delay)
-        print(f&quot;Retry {attempt + 1}/{max_retries} after {delay:.1f}s&quot;)
-        time.sleep(delay)
-
-    raise last_exception
 </code></pre></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

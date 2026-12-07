@@ -143,13 +143,15 @@ genmedia run veed/fabric-1.0 \
 <pre><code class="language-bash">URL_VIDEO=$(genmedia upload ./original-video.mp4 --json | jq -r '.url')
 URL_AUDIO=$(genmedia upload ./new-speech.mp3 --json | jq -r '.url')
 
-genmedia run fal-ai/sync-lipsync/v2 \
+genmedia run fal-ai/sync-lipsync/v3 \
  --video_url &quot;$URL_VIDEO&quot; \
  --audio_url &quot;$URL_AUDIO&quot; \
+ --sync_mode cut_off \
  --async \
  --json
 </code></pre>
-<p>Use this when the rest of the performance (head movement, expression, gestures) should stay intact and only the mouth needs to match new dialogue.</p>
+<p>Use this when the rest of the performance (head movement, expression, gestures) should stay intact and only the mouth needs to match new dialogue. <code>fal-ai/sync-lipsync/v3</code> (sync-3) edits the full frame and holds up on close-ups, profile angles and hands or mics in front of the mouth. <code>fal-ai/sync-lipsync/v2</code> costs less and suits clean, front-facing footage.</p>
+<p><code>sync_mode</code> decides what happens when the audio and video lengths differ: <code>cut_off</code>, <code>loop</code>, <code>bounce</code>, <code>silence</code> or <code>remap</code>.</p>
 <h2>Endpoint reference</h2>
 <table>
 <thead>
@@ -176,9 +178,14 @@ genmedia run fal-ai/sync-lipsync/v2 \
 <td>Avatar with visual direction controls</td>
 </tr>
 <tr>
+<td><code>fal-ai/sync-lipsync/v3</code></td>
+<td>video + audio → synced video</td>
+<td>Replace mouth in existing footage (default)</td>
+</tr>
+<tr>
 <td><code>fal-ai/sync-lipsync/v2</code></td>
 <td>video + audio → synced video</td>
-<td>Replace mouth in existing footage</td>
+<td>Cheaper option for clean, front-facing footage</td>
 </tr>
 </tbody>
 </table>
@@ -195,7 +202,7 @@ genmedia run fal-ai/sync-lipsync/v2 \
 <h2>Common parameters</h2>
 <p>Always inspect schema before running:</p>
 <pre><code class="language-bash">genmedia schema veed/fabric-1.0 --json
-genmedia schema fal-ai/sync-lipsync/v2 --json
+genmedia schema fal-ai/sync-lipsync/v3 --json
 </code></pre>
 <p>Frequently exposed:</p>
 <ul>

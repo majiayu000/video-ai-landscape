@@ -81,7 +81,7 @@
 <p>Dub audio or video into other languages while preserving the original speakers' voices. Create a project from a file or URL, review and edit the source transcript, add one or more target languages, refine translations per segment, and regenerate outputs.</p>
 <blockquote>
 <p><strong>Important:</strong> Use the Dubbing Projects API — <code>elevenlabs.dubbing.project.*</code> in the SDKs, or the <code>/v1/dubbing/project</code> REST endpoints. Do <strong>not</strong> use the legacy v1 dubbing surface (<code>client.dubbing.create()</code>, <code>client.dubbing.get()</code>, <code>client.dubbing.audio.get()</code>, or bare <code>/v1/dubbing</code> routes) — that is the older dubbing API, now under Legacy in the API reference.</p>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a>. The <code>elevenlabs</code> CLI and the SDKs read <code>ELEVENLABS_API_KEY</code> automatically; REST base URL is <code>https://api.elevenlabs.io</code> with your API key in the <code>xi-api-key</code> header.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. Otherwise see the <a href="references/installation.html">Installation Guide</a>. The <code>elevenlabs</code> CLI and the SDKs read <code>ELEVENLABS_API_KEY</code> automatically; REST base URL is <code>https://api.elevenlabs.io</code> with your API key in the <code>xi-api-key</code> header.</p>
 </blockquote>
 <h2>Concepts</h2>
 <table>

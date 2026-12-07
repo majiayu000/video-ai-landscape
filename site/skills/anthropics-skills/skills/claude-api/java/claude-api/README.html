@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td><code>com.anthropic.models.messages.batches</code></td>
-<td>Batch API - <code>BatchResultsParams</code>, <code>MessageBatchIndividualResponse</code></td>
+<td>Batch API - <code>BatchCreateParams</code>, <code>MessageBatch</code>, <code>BatchResultsParams</code>, <code>MessageBatchIndividualResponse</code> (see <code>batches.md</code>)</td>
 </tr>
 <tr>
 <td><code>com.anthropic.models.beta</code></td>
@@ -135,23 +135,33 @@
 <tbody>
 <tr>
 <td>User profiles</td>
-<td>beta</td>
-<td><code>client.beta().userProfiles().create(...)</code> / <code>.retrieve(id)</code> / <code>.list()</code>. Pass the returned profile id on the beta <code>MessageCreateParams</code>. Requires a beta header - check the SDK's beta-headers reference for the current flag.</td>
+<td>non-beta</td>
+<td><code>client.userProfiles().create(...)</code> / <code>.retrieve(id)</code> / <code>.list()</code>. Pass the returned profile id with <code>.userProfileId(id)</code> on <code>MessageCreateParams</code>.</td>
 </tr>
 <tr>
 <td>Agent Skills</td>
-<td>beta</td>
-<td><code>BetaContainerParams</code>, <code>BetaSkillParams</code>, <code>BetaCodeExecutionTool20250825</code>. <code>.addBeta("code-execution-2025-08-25")</code> (Skills is out of beta - no <code>skills-2025-10-02</code>). Download the output via <code>client.beta().files().download(fileId)</code>.</td>
+<td>non-beta</td>
+<td><code>ContainerParams</code>, <code>SkillParams</code>, <code>CodeExecutionTool20260521</code>. Download the output via <code>client.files().download(fileId)</code>.</td>
 </tr>
 <tr>
 <td>Cache diagnostics</td>
-<td>beta</td>
-<td><code>BetaDiagnosticsParam</code>, <code>BetaCacheControlEphemeral</code></td>
+<td>non-beta</td>
+<td><code>.diagnostics(DiagnosticsParam.builder().previousMessageId((String) null).build())</code> on the first turn (without the cast the call is ambiguous), then <code>.previousMessageId(previous.id())</code>. Mark the cached block with <code>CacheControlEphemeral</code></td>
 </tr>
 <tr>
 <td>Context editing</td>
 <td>beta</td>
 <td><code>.contextManagement(BetaContextManagementConfig.builder()...)</code>. The edit strategy is a <code>BetaClearToolUses20250919Edit</code> (or <code>BetaClearThinking20251015Edit</code>); its trigger is a <code>BetaInputTokensTrigger</code> built separately and passed to the edit's builder - there is no direct <code>.inputTokensTrigger(N)</code> shortcut on the edit builder. <code>javap</code> the edit and trigger classes for the exact setter names.</td>
+</tr>
+<tr>
+<td>Generated files</td>
+<td>non-beta</td>
+<td><code>block.bashCodeExecutionToolResult()</code>, then <code>r.content().bashCodeExecutionResultBlock()</code>, then <code>.content()</code>, each with <code>.fileId()</code>. Also check <code>block.codeExecutionToolResult()</code>; sample in <code>tool-use.md</code></td>
+</tr>
+<tr>
+<td>MCP connector</td>
+<td>beta</td>
+<td><code>.addMcpServer(...)</code> plus <code>.addTool(BetaMcpToolset.builder().mcpServerName(...).build())</code>; sample in <code>tool-use.md</code></td>
 </tr>
 <tr>
 <td>Memory tool</td>
@@ -161,7 +171,12 @@
 <tr>
 <td>Programmatic tool calling</td>
 <td>non-beta</td>
-<td><code>CodeExecutionTool20260120</code>, <code>Tool</code>, <code>ContentBlockParam</code></td>
+<td><code>CodeExecutionTool20260120</code>, <code>Tool</code>, <code>ContentBlockParam</code>. On the tool: <code>.addAllowedCaller(Tool.AllowedCaller.CODE_EXECUTION_20260120)</code>. On the next request: <code>.container(response.container().get().id())</code></td>
+</tr>
+<tr>
+<td>Reading tool input</td>
+<td>non-beta</td>
+<td><code>ToolUseBlock</code> and <code>ServerToolUseBlock</code> have no <code>.input()</code>: use <code>._input().convert(Map.class)</code>, or <code>.convert(MyInput.class)</code> where <code>MyInput</code> is a record or has <code>@JsonProperty</code> on its fields. Beta <code>BetaToolUseBlock</code> has <code>.input(MyInput.class)</code></td>
 </tr>
 <tr>
 <td>Strict tool use</td>
@@ -176,12 +191,12 @@
 <tr>
 <td>Tool search</td>
 <td>non-beta</td>
-<td><code>.addTool(ToolSearchToolRegex20251119.builder()...)</code> from <code>com.anthropic.models.messages</code></td>
+<td><code>.addTool(ToolSearchToolRegex20251119.builder().type(ToolSearchToolRegex20251119.Type.TOOL_SEARCH_TOOL_REGEX_20251119).build())</code> from <code>com.anthropic.models.messages</code></td>
 </tr>
 <tr>
 <td>Web search</td>
 <td>non-beta</td>
-<td><code>WebSearchTool20260209</code> from <code>com.anthropic.models.messages</code> - the latest variant with dynamic filtering (Claude Fable 5.1 + Claude Opus 5.5 + Claude Opus 5 + Opus 4.8/4.7/4.6 + Claude Sonnet 5.5 + Claude Sonnet 5 + Sonnet 4.6). For older models or Vertex, use <code>WebSearchTool20250305</code></td>
+<td><code>WebSearchTool20260318</code> from <code>com.anthropic.models.messages</code> - a variant with dynamic filtering (Claude 4.6 and later models, Fable and Mythos included). For older models, Vertex, or Foundry deployments hosted on Azure, use <code>WebSearchTool20250305</code></td>
 </tr>
 </tbody>
 </table>
@@ -192,12 +207,13 @@
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;com.anthropic&lt;/groupId&gt;
     &lt;artifactId&gt;anthropic-java&lt;/artifactId&gt;
-    &lt;version&gt;2.34.0&lt;/version&gt;
+    &lt;version&gt;3.16.0&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
 <p>Gradle:</p>
-<pre><code class="language-groovy">implementation(&quot;com.anthropic:anthropic-java:2.34.0&quot;)
+<pre><code class="language-groovy">implementation(&quot;com.anthropic:anthropic-java:3.16.0&quot;)
 </code></pre>
+<p>For a cloud platform, add the matching artifact beside <code>anthropic-java</code>, at the same version: <code>anthropic-java-vertex</code>, <code>anthropic-java-bedrock</code>, <code>anthropic-java-foundry</code>, <code>anthropic-java-aws</code> for Claude Platform on AWS, or <code>anthropic-java-google-cloud</code> (beta) for Claude Models on Google Cloud (Anthropic managed). <code>GoogleCredentials</code> is in <code>com.google.auth.oauth2</code>.</p>
 <h2>Client Initialization</h2>
 <pre><code class="language-java">import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
@@ -208,6 +224,12 @@ AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 // Explicit API key
 AnthropicClient client = AnthropicOkHttpClient.builder()
     .apiKey(&quot;your-api-key&quot;)
+    .build();
+
+// Key not scoped to one workspace
+AnthropicClient client = AnthropicOkHttpClient.builder()
+    .fromEnv()
+    .putHeader(&quot;anthropic-workspace-id&quot;, &quot;wrkspc_...&quot;)
     .build();
 </code></pre>
 <hr />
@@ -230,7 +252,7 @@ response.content().stream()
 <h2>Thinking</h2>
 <p><strong>Adaptive thinking is the recommended mode for Claude 4.6+ models.</strong> Claude decides dynamically when and how much to think. The builder has a direct <code>.thinking(ThinkingConfigAdaptive)</code> overload - no manual union wrapping.</p>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (below). <code>ThinkingConfigEnabled.builder().budgetTokens(N)</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (below). <code>ThinkingConfigEnabled.builder().budgetTokens(N)</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>.thinking(...)</code> (or send <code>ThinkingConfigAdaptive</code>, which is equivalent); <code>ThinkingConfigDisabled</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>.outputConfig(OutputConfig.builder().effort(...))</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>.thinking(...)</code> runs adaptive (<code>ThinkingConfigAdaptive</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>ThinkingConfigDisabled</code> is accepted only at effort <code>HIGH</code> or lower; pairing it with <code>XHIGH</code>/<code>MAX</code> returns a 400.
 <strong>Older models:</strong> Use <code>.thinking(ThinkingConfigEnabled.builder().budgetTokens(N).build())</code> (budget must be &lt; <code>maxTokens</code>, min 1024).</p>
@@ -242,7 +264,7 @@ import com.anthropic.models.messages.ThinkingConfigAdaptive;
 MessageCreateParams params = MessageCreateParams.builder()
     .model(&quot;claude-opus-5-5&quot;)
     .maxTokens(16000L)
-    // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
     .thinking(ThinkingConfigAdaptive.builder().display(ThinkingConfigAdaptive.Display.SUMMARIZED).build())
     .addUserMessage(&quot;Solve this step by step: 27 * 453&quot;)
     .build();
@@ -292,7 +314,7 @@ long tokens = client.messages().countTokens(
 </code></pre>
 <hr />
 <h2>PDF / Document Input</h2>
-<p><code>DocumentBlockParam</code> builder has source shortcuts. Wrap in <code>ContentBlockParam.ofDocument()</code> and pass via <code>.addUserMessageOfBlockParams()</code>.</p>
+<p><code>DocumentBlockParam</code> builder has source shortcuts. Wrap in <code>ContentBlockParam.ofDocument()</code> and pass via <code>.addUserMessageOfContentBlockParams()</code>.</p>
 <pre><code class="language-java">import com.anthropic.models.messages.DocumentBlockParam;
 import com.anthropic.models.messages.ContentBlockParam;
 import com.anthropic.models.messages.TextBlockParam;
@@ -304,7 +326,7 @@ DocumentBlockParam doc = DocumentBlockParam.builder()
     .build();
 </code></pre>
 <p>For <strong>Files API</strong> document references, use the beta path and beta types - see <code>files-api.md</code>: <code>BetaRequestDocumentBlock.builder().source(BetaFileDocumentSource.builder().fileId(id).build())</code>.</p>
-<pre><code class="language-java">.addUserMessageOfBlockParams(List.of(
+<pre><code class="language-java">.addUserMessageOfContentBlockParams(List.of(
     ContentBlockParam.ofDocument(doc),
     ContentBlockParam.ofText(TextBlockParam.builder().text(&quot;Summarize this&quot;).build())))
 </code></pre>
@@ -316,7 +338,7 @@ DocumentBlockParam doc = DocumentBlockParam.builder()
     System.out.println(&quot;Explanation: &quot; + details.explanation());
 });
 </code></pre>
-<p><strong>Refusal fallbacks (Claude Fable 5.1) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-1</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-06-01</code>, fallback model <code>claude-opus-4-8</code>, on the beta messages call) by default. The exact Java builder methods (and the client-side middleware for providers without server-side support) are not documented here - WebFetch the Java SDK repo's <code>examples/</code> from <code>shared/live-sources.md</code>; full semantics in <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p><strong>Refusal fallbacks (Claude Fable 5.2) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. New <code>claude-fable-5-2</code> code should include the server-side <code>fallbacks</code> parameter (beta header <code>server-side-fallback-2026-07-01</code>, on the beta messages call) by default. On the beta <code>MessageCreateParams.builder()</code>, call <code>.fallbacksDefault()</code> and <code>.addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)</code>. To name the models yourself, use <code>.fallbacksOfFallbackParams(List.of(BetaFallbackParam.builder().model(Model.CLAUDE_OPUS_4_8).build()))</code>. On that builder, the content-block call is <code>.addUserMessageOfContentBlockParams(...)</code>, not <code>addUserMessageOfBetaContentBlockParams</code>, and takes <code>BetaContentBlockParam</code> items, such as <code>BetaContentBlockParam.ofImage(BetaImageBlockParam.builder()...build())</code>. For the client-side <code>BetaRefusalFallbackInterceptor</code> (providers without server-side support), see <code>anthropic-java-example/src/main/java/com/anthropic/example/FallbacksExample.java</code> in the Java SDK repo (<code>shared/live-sources.md</code>). Full semantics: <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Error Type</h2>
 <p><code>AnthropicServiceException</code> exposes <code>.errorType()</code> returning <code>Optional&lt;ErrorType&gt;</code> for programmatic error classification:</p>

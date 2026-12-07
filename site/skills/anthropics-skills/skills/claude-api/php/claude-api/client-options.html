@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>client-options · Anthropic 官方参照</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="client-options · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/client-options">
+<meta property="og:type" content="website">
+<meta property="og:title" content="client-options · Anthropic 官方参照">
+<meta property="og:description" content="client-options · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/php/claude-api/client-options">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="client-options · Anthropic 官方参照">
+<meta name="twitter:description" content="client-options · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/php/claude-api/client-options.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Client Options - PHP</h1>
+<h2>Timeouts and retries</h2>
+<p><code>new Client()</code> has no <code>timeout:</code> or <code>maxRetries:</code> argument: both are options in <code>requestOptions:</code>. The SDK doesn't enforce <code>'timeout'</code>, so that option alone has no effect. A real timeout is set on the HTTP client:</p>
+<pre><code class="language-php">use Anthropic\Client;
+use GuzzleHttp\Client as GuzzleClient;
+
+$client = new Client(requestOptions: [
+    'transporter' =&gt; new GuzzleClient(['timeout' =&gt; 5.0]),  // seconds
+    'maxRetries' =&gt; 2,  // the default
+]);
+</code></pre>
+<p><code>requestOptions:</code> also works per request, on <code>create()</code> and the other methods. A timed-out attempt is retried, so wall-clock time can reach the timeout times (<code>maxRetries</code> + 1), plus backoff. The call then throws <code>Anthropic\Core\Exceptions\APIConnectionException</code>. On <code>createStream()</code> the timeout limits only the wait for the response to start. To set it per request there, use <code>'streamingTransporter' =&gt; new GuzzleClient(['timeout' =&gt; 5.0, 'stream' =&gt; true])</code>: <code>'transporter'</code> is ignored, and without <code>'stream' =&gt; true</code> nothing arrives until the whole response has, and the timeout limits the whole stream. To limit a stall mid-stream, also set <code>'read_timeout'</code> on the Guzzle client; that error comes from the HTTP client, not the SDK.</p>
+<h2>Request headers</h2>
+<p>For a key that isn't scoped to one workspace, pass <code>workspaceID:</code> on each <code>create()</code> call, or set the header for the whole client with a middleware. The middleware's header also reaches the tool runner and the Managed Agents methods, and a <code>workspaceID:</code> on a call still wins over it. Don't use the client's <code>extraHeaders</code> for this: the tool runner and the Managed Agents methods send their own <code>extraHeaders</code>, which replace the client's.</p>
+<pre><code class="language-php">use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+
+$workspaceMiddleware = function (RequestInterface $request, callable $next): ResponseInterface {
+    if (!$request-&gt;hasHeader('anthropic-workspace-id')) {
+        $request = $request-&gt;withHeader('anthropic-workspace-id', 'wrkspc_...');
+    }
+
+    return $next($request);
+};
+
+$client = new Client(requestOptions: ['middleware' =&gt; [$workspaceMiddleware]]);
+</code></pre>
+<h2>Raw responses and headers</h2>
+<p><code>-&gt;raw</code> returns the HTTP response. Its methods take one array of the usual camelCase keys, not named arguments, and <code>parse()</code> gives the normal result:</p>
+<pre><code class="language-php">$response = $client-&gt;messages-&gt;raw-&gt;create([
+    'model' =&gt; 'claude-opus-5-5',
+    'maxTokens' =&gt; 1024,
+    'messages' =&gt; [['role' =&gt; 'user', 'content' =&gt; 'Hello']],
+]);
+
+echo $response-&gt;getHeaderLine('anthropic-ratelimit-requests-remaining'), &quot;\n&quot;;
+echo $response-&gt;getHeaderLine('anthropic-ratelimit-tokens-reset'), &quot;\n&quot;;
+$message = $response-&gt;parse();
+</code></pre>
+<p><code>$client-&gt;beta-&gt;messages-&gt;raw</code> works the same way, with <code>'betas'</code> as a key. There is no <code>withRawResponse()</code>. On an error, read the headers from the exception's <code>$e-&gt;response</code>.</p>
+<h2>List paging</h2>
+<p>A list call returns a page, and <code>foreach</code> over a page yields pages, not items. Use <code>pagingEachItem()</code> to fetch every item, or <code>getItems()</code> for the current page only:</p>
+<pre><code class="language-php">foreach ($client-&gt;models-&gt;list()-&gt;pagingEachItem() as $model) {
+    echo $model-&gt;id, &quot;\n&quot;;
+}
+</code></pre>
+<p><code>$client-&gt;models-&gt;retrieve($id)</code> fetches one model; its <code>maxInputTokens</code> is the context window.</p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

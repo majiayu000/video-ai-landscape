@@ -232,7 +232,7 @@ Return JSON: {&quot;case_id&quot;: &quot;...&quot;, &quot;flags&quot;: {&quot;am
 <p><strong>Cache hit rate comparable across variants.</strong> If one variant runs warm-cache and another cold, cost and latency differences are partly an artifact of run order. Flag comparisons where cache-read share differs materially.</p>
 </li>
 <li>
-<p><strong>Latency measured against the right boundaries.</strong> Time the final successful request only; keep client-side retries, backoff sleeps, local queueing behind a semaphore, and post-processing out of the model-latency column (record total wall-clock separately if useful). Otherwise whichever variant hit more transient errors looks slower.</p>
+<p><strong>Latency measured against the right boundaries.</strong> Time the final successful request only; keep client-side retries, backoff sleeps, local queueing behind a semaphore, and post-processing out of the model-latency column (record total wall-clock separately if useful). Otherwise whichever variant hit more transient errors looks slower. For deciding whether a difference in seconds is real, <code>shared/latency-optimization/measuring.md</code> ("Comparing two versions") has the noise rules.</p>
 </li>
 <li>
 <p><strong>Per-call breakdown for agentic evals.</strong> Record tokens, cost, and timing per model call and per tool call, not just per episode, or a slow tool is indistinguishable from a slow model.</p>

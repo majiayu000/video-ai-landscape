@@ -79,7 +79,7 @@
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/python/managed-agents/README.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Managed Agents - Python</h1>
 <blockquote>
-<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Python. If you need a class, method, namespace, field, or behavior that isn't shown, WebFetch the Python SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
+<p><strong>Bindings not shown here:</strong> This README covers the most common managed-agents flows for Python. If you need a class, method, namespace, field, or behavior that isn't shown, fetch the Python SDK repo <strong>or the relevant docs page</strong> from <code>shared/live-sources.md</code> rather than guess. Do not extrapolate from cURL shapes or another language's SDK.</p>
 <p><strong>Agents are persistent - create once, reference by ID.</strong> Store the agent ID returned by <code>agents.create</code> and pass it to every subsequent <code>sessions.create</code>; do not call <code>agents.create</code> in the request path. <strong>Recommended:</strong> define agents and environments as version-controlled files synced with <code>ant apply</code> - see <code>shared/anthropic-cli.md</code> (its live-docs URL is in <code>shared/live-sources.md</code>). The CLI owns the control plane (create/update); your code owns the data plane (sessions with the stored ID). The examples below show in-code creation for when you must provision programmatically; in production the create call belongs in setup, not in the request path.</p>
 </blockquote>
 <h2>Installation</h2>
@@ -110,7 +110,7 @@ print(environment.id)  # env_...
 <hr />
 <h2>Create an Agent (required first step)</h2>
 <blockquote>
-<p>Warning: <strong>There is no inline agent config.</strong> <code>model</code>/<code>system</code>/<code>tools</code> live on the agent object, not the session. Always start with <code>agents.create()</code> - the session only takes <code>agent={"type": "agent", "id": agent.id}</code>.</p>
+<p>Warning: <strong>A session needs an agent that already exists.</strong> <code>model</code>/<code>system</code>/<code>tools</code> are set on the agent object; a session can override them for that session only, with the <code>agent_with_overrides</code> form of <code>agent</code> (<code>shared/managed-agents-core.md</code> § Override agent configuration for a session). Always start with <code>agents.create()</code> - the session takes <code>agent=agent.id</code> or <code>agent={"type": "agent", "id": agent.id, "version": agent.version}</code>.</p>
 </blockquote>
 <h3>Minimal</h3>
 <p>The examples on this page turn both web tools off. Set <code>enabled</code> to true on <code>web_fetch</code> / <code>web_search</code> only when the job as described needs the web (a general-purpose or open-ended job stays off; tell the user how to switch it on) - see <code>shared/managed-agents-tools.md</code> § Agent Toolset. They also set the <code>auto</code> permission policy, under which a call can pause for your approval - the event loop under Stream Events answers it. When nobody is watching the run, answer <code>deny</code>; never answer <code>allow</code> to every paused call.</p>
@@ -197,7 +197,7 @@ session = client.beta.sessions.create(
 )
 </code></pre>
 <blockquote>
-<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> (or concurrently with) sending the message. The stream only delivers events that occur after it opens - stream-after-send means early events arrive buffered in one batch. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
+<p>Tip: <strong>Stream-first:</strong> Open the stream <em>before</em> sending the message. The stream only delivers events that occur after it opens. See <a href="../../shared/managed-agents-events.html#steering-patterns">Steering Patterns</a>.</p>
 </blockquote>
 <hr />
 <h2>Define an Outcome (default kickoff for one deliverable)</h2>
@@ -369,7 +369,7 @@ for f in files.data:
     print(f.filename, f.size_bytes)
     # Download each file and save to disk
     file_content = client.beta.files.download(f.id)
-    file_content.write_to_file(f.filename)
+    file_content.write_to_file(f.id)  # not f.filename: the agent chose it, so it could be a path
 </code></pre>
 <blockquote>
 <p>Tip: There's a brief indexing lag (~1-3s) between <code>session.status_idle</code> and output files appearing in <code>files.list</code>. Retry once or twice if the list is empty.</p>

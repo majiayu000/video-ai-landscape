@@ -78,14 +78,14 @@
 <meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/elevenlabs-plugin/">elevenlabs-plugin</a><span class="crumb">/</span><span class="crumb">README.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>ElevenLabs Plugin</h1>
-<p>Voice AI capabilities for your coding agent — powered by <a href="https://elevenlabs.io">ElevenLabs</a>. Works with <strong>Cursor</strong>, <strong>Claude Code</strong>, and <strong>OpenAI Codex</strong>.</p>
+<p>Voice AI capabilities for your coding agent — powered by <a href="https://elevenlabs.io">ElevenLabs</a>. Works with <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, <strong>Grok Build</strong> (formerly Cursor), <strong>Antigravity</strong>, and <strong>GitHub Copilot CLI</strong>, with a fallback install for any other agent.</p>
 <h2>What's included</h2>
 <h3>Skills</h3>
 <p>Skills live in three trees:</p>
 <ul>
-<li><strong><a href="https://github.com/elevenlabs/plugin/tree/9650905958df9e29255f890f2e968b0047fcf944/skills/general">skills/general/</a></strong> — general ElevenLabs product skills, copied from the official <a href="https://github.com/elevenlabs/skills">elevenlabs/skills</a> repository. Don't edit these here; contribute upstream instead.</li>
-<li><strong><a href="https://github.com/elevenlabs/plugin/tree/9650905958df9e29255f890f2e968b0047fcf944/skills/mcp">skills/mcp/</a></strong> — plugin-native skills that teach agents how to drive the bundled ElevenLabs MCP server.</li>
-<li><strong><a href="https://github.com/elevenlabs/plugin/tree/9650905958df9e29255f890f2e968b0047fcf944/architect/skills">architect/skills/</a></strong> — Architect skills: opinionated workflows for building and iterating on ElevenLabs agents, mirrored from the internal Architect plugin. Shared payload examples live in <a href="https://github.com/elevenlabs/plugin/tree/9650905958df9e29255f890f2e968b0047fcf944/architect/reference">architect/reference/</a>.</li>
+<li><strong><a href="https://github.com/elevenlabs/plugin/tree/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/skills/general">skills/general/</a></strong> — general ElevenLabs product skills, copied from the official <a href="https://github.com/elevenlabs/skills">elevenlabs/skills</a> repository. Don't edit these here; contribute upstream instead.</li>
+<li><strong><a href="https://github.com/elevenlabs/plugin/tree/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/skills/mcp">skills/mcp/</a></strong> — plugin-native skills that teach agents how to drive the bundled ElevenLabs MCP server.</li>
+<li><strong><a href="https://github.com/elevenlabs/plugin/tree/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/architect/skills">architect/skills/</a></strong> — Architect skills: opinionated workflows for building and iterating on ElevenLabs agents, mirrored from the internal Architect plugin. Shared payload examples live in <a href="https://github.com/elevenlabs/plugin/tree/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/architect/reference">architect/reference/</a>.</li>
 </ul>
 <table>
 <thead>
@@ -108,8 +108,16 @@
 <td>Generate instrumental tracks, songs with lyrics, background music, and jingles</td>
 </tr>
 <tr>
+<td><a href="skills/general/onboarding/SKILL.html">onboarding</a></td>
+<td>Add ElevenLabs to a project from scratch: sign-in, API key, SDK, and a first request</td>
+</tr>
+<tr>
+<td><a href="skills/general/realtime/SKILL.html">realtime</a></td>
+<td>Run agents on ElevenLabs Realtime models, or migrate an OpenAI Realtime voice app to them</td>
+</tr>
+<tr>
 <td><a href="skills/general/setup-api-key/SKILL.html">setup-api-key</a></td>
-<td>Guide users through configuring an ElevenLabs API key</td>
+<td>Fix or hand-configure an existing ElevenLabs API key</td>
 </tr>
 <tr>
 <td><a href="skills/general/sound-effects/SKILL.html">sound-effects</a></td>
@@ -125,7 +133,7 @@
 </tr>
 <tr>
 <td><a href="skills/general/text-to-speech/SKILL.html">text-to-speech</a></td>
-<td>Convert text to natural speech in 70+ languages</td>
+<td>Convert text to natural speech in 90+ languages</td>
 </tr>
 <tr>
 <td><a href="skills/general/voice-changer/SKILL.html">voice-changer</a></td>
@@ -289,22 +297,18 @@
 </table>
 <p>Architect also ships one command: <a href="architect/commands/thermo-nuclear-agent-triage-burndown.html">/thermo-nuclear-agent-triage-burndown</a>, which burns down an agent's whole conversation-triage queue — cluster tickets by root cause, fix each cluster, then comment on and resolve every ticket.</p>
 <h3>MCP Server</h3>
-<p>The <a href="https://api.elevenlabs.io/v1/mcp">ElevenLabs hosted MCP server</a> — no local install, no API key. Your agent authenticates with your ElevenLabs account over OAuth and gets access to agent management (create, update, list, duplicate, delete agents; inspect widget config, links, and knowledge base size; estimate LLM usage) and text-to-speech generation. Configured in <a href="https://github.com/elevenlabs/plugin/blob/9650905958df9e29255f890f2e968b0047fcf944/mcp.json">mcp.json</a>.</p>
+<p>The <a href="https://api.us.elevenlabs.io/v1/mcp">ElevenLabs hosted MCP server</a> — no local install, no API key. Your agent authenticates with your ElevenLabs account over OAuth and gets access to agent management (create, update, list, duplicate, delete agents; inspect widget config, links, and knowledge base size; estimate LLM usage) and text-to-speech generation. Configured in <a href="https://github.com/elevenlabs/plugin/blob/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/mcp.json">mcp.json</a> for Grok Build, <a href="https://github.com/elevenlabs/plugin/blob/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/.claude-plugin/mcp.json">.claude-plugin/mcp.json</a> for Claude Code and GitHub Copilot CLI, <a href="https://github.com/elevenlabs/plugin/blob/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/.codex-plugin/mcp.json">.codex-plugin/mcp.json</a> for Codex, and <a href="https://github.com/elevenlabs/plugin/blob/092e075ae82e30cb447d1f42bf5fc3f54cb29b35/mcp_config.json">mcp_config.json</a> for Antigravity.</p>
 <h2>Installation</h2>
-<h3>Cursor</h3>
-<p>Install from the <a href="https://cursor.com/marketplace">Cursor marketplace</a>, or add this repo as a plugin. When Cursor connects to the MCP server, sign in with your ElevenLabs account to complete the OAuth flow.</p>
-<h3>Claude Code</h3>
-<pre><code>/plugin marketplace add elevenlabs/plugin
-/plugin install elevenlabs@elevenlabs
+<h3>Set up with a prompt</h3>
+<p>Paste this into Claude Code, Codex or another coding agent to install the plugin and sign in:</p>
+<pre><code class="language-text">Set up ElevenLabs in this coding agent using the guide at
+https://github.com/elevenlabs/plugin/blob/main/INSTALL.md.
+Install the ElevenLabs plugin, then start the ElevenLabs MCP sign-in
+so I can approve it in my browser.
 </code></pre>
-<p>Or install directly for development: <code>claude --plugin-dir /path/to/plugin</code></p>
-<h3>Codex</h3>
-<pre><code>codex plugin marketplace add elevenlabs/plugin
-</code></pre>
-<p>Then install via <code>/plugins</code> in Codex, or invoke skills with <code>$skill-name</code>.</p>
-<h3>Skills only (any agent)</h3>
-<pre><code class="language-bash">npx skills add elevenlabs/skills
-</code></pre>
+<h3>Install manually</h3>
+<p>Follow <a href="INSTALL.html">INSTALL.md</a>. It has the steps for Claude Code, Codex, Grok Build (formerly Cursor), Antigravity and GitHub Copilot CLI, a fallback for any other agent, and the steps for installing only the skills. Inside Claude Code, that is <code>/plugin marketplace add elevenlabs/plugin</code>, then <code>/plugin install elevenlabs@elevenlabs</code>, then <code>/mcp</code> to sign in.</p>
+<p>To work on the plugin itself, load it from a checkout: <code>claude --plugin-dir /path/to/plugin</code></p>
 <h2>Requirements</h2>
 <ul>
 <li>An <a href="https://elevenlabs.io">ElevenLabs</a> account — you'll sign in via OAuth when your agent connects to the MCP server</li>

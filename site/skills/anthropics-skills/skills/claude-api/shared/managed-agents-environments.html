@@ -80,7 +80,6 @@
 <main class="md"><h1>Managed Agents - Environments &amp; Resources</h1>
 <h2>Environments</h2>
 <p>Creating a session requires an <code>environment_id</code>. Environments are <strong>reusable configuration templates</strong> for spinning up containers in Anthropic's infrastructure - you might create different environments for different use cases (e.g. data visualization vs web development, with different package sets). Anthropic handles scaling, container lifecycle, and work orchestration.</p>
-<p><strong>Environment names must be unique.</strong> Creating an environment with an existing name returns 409.</p>
 <h3>Networking</h3>
 <table>
 <thead>
@@ -92,7 +91,7 @@
 <tbody>
 <tr>
 <td><code>unrestricted</code></td>
-<td>Full egress (except legal blocklist)</td>
+<td>Full egress (except for a general safety blocklist)</td>
 </tr>
 <tr>
 <td><code>limited</code></td>
@@ -109,7 +108,7 @@
   }
 }
 </code></pre>
-<p>All three <code>limited</code> fields are optional. <code>allow_package_managers</code> (default <code>false</code>) permits PyPI/npm/etc.; <code>allow_mcp_servers</code> (default <code>false</code>) permits the agent's configured MCP server endpoints without listing them in <code>allowed_hosts</code>.</p>
+<p>All three <code>limited</code> fields are optional. <code>allow_package_managers</code> (default <code>false</code>) permits PyPI/npm/etc.; <code>allow_mcp_servers</code> (default <code>false</code>) permits the agent's configured MCP server endpoints without listing them in <code>allowed_hosts</code>. In <code>allowed_hosts</code>, a bare hostname matches that exact host: <code>example.com</code> does not match <code>www.example.com</code>. <code>*.example.com</code> matches every subdomain of <code>example.com</code>, but not <code>example.com</code> itself.</p>
 <p><strong>MCP caveat:</strong> Under <code>limited</code> networking, either set <code>allow_mcp_servers: true</code> or add each MCP server domain to <code>allowed_hosts</code>. Otherwise creating a session for an agent that declares those servers fails with a 400 naming the blocked hosts.</p>
 <p><strong>Packages caveat:</strong> Under <code>limited</code> networking, <code>packages</code> requires <code>allow_package_managers: true</code>; otherwise the request fails with a 400. Listing the registry in <code>allowed_hosts</code> is not enough.</p>
 <p><strong>With <code>limited</code> networking, <code>allowed_hosts</code> also applies to <code>web_search</code> / <code>web_fetch</code></strong>, which run on Anthropic's servers. A <code>web_fetch</code> call for a URL on a host that <code>allowed_hosts</code> does not match returns an error result to the agent, and <code>web_search</code> omits results from hosts that it does not match; <code>allow_package_managers</code> and <code>allow_mcp_servers</code> add no hosts for these tools. When <code>allowed_hosts</code> lists no hosts, no <code>web_fetch</code> or <code>web_search</code> call returns a page or a search result. A host that you add to <code>allowed_hosts</code> for these tools is also open to the sandbox. <code>unrestricted</code> networking and self-hosted environments do not limit these tools. Turn them off (<code>enabled: false</code>) unless the job needs the web; when it does, list the sites in <code>allowed_hosts</code> and also in the tool's <code>allowed_domains</code> (or set <code>blocked_domains</code> to shut some out). <code>enabled</code> and the two domain lists go on the tool's <code>configs</code> entry in the agent toolset - see <code>shared/managed-agents-tools.md</code> § Agent Toolset and § Web search &amp; web fetch settings.</p>
@@ -193,7 +192,8 @@ const session = await client.beta.sessions.create({
   ],
 });
 </code></pre>
-<p><strong><code>mount_path</code> is optional</strong>; when set, it should be absolute and is rooted under the session's uploads directory: <code>/data.csv</code> lands at <code>/mnt/session/uploads/data.csv</code>. Without it, the file lands at <code>/mnt/session/uploads/&lt;file_id&gt;</code>. A prompt that points the agent at the file should use the full <code>/mnt/session/uploads/...</code> path. Parent directories are created automatically. Agent working directory defaults to <code>/workspace</code>. Files are mounted read-only - the agent writes modified versions to new paths.</p>
+<p><strong>A file's <code>mount_path</code> is rooted under <code>/mnt/session/uploads/</code>:</strong> <code>mount_path: "/data.csv"</code> puts the file at <code>/mnt/session/uploads/data.csv</code>, not at <code>/data.csv</code>.</p>
+<p><code>mount_path</code> is optional; when set, it should be absolute. Without it, the file lands at <code>/mnt/session/uploads/&lt;file_id&gt;</code>. A prompt that points the agent at the file should use the full <code>/mnt/session/uploads/...</code> path. Parent directories are created automatically. Agent working directory defaults to <code>/workspace</code>. Files are mounted read-only - the agent writes modified versions to new paths.</p>
 <h3>Session outputs (output - agent -&gt; host)</h3>
 <p>The agent can write files to <code>/mnt/session/outputs/</code> during a session. These are automatically captured by the Files API and can be listed and downloaded afterwards:</p>
 <pre><code class="language-ts">// After the turn completes, list output files scoped to this session:

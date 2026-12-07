@@ -373,6 +373,20 @@ agent branch and <code>environment</code> to control how environment variables r
 Detection runs asynchronously. Its verdict arrives through the separate
 <code>answering_machine_detection</code> webhook event, which must be enabled in the workspace or agent
 webhook settings.</p>
+<p>To act on the verdict during the call, set <code>twilio_machine_detection.actions</code> to a list of rules.
+Each rule pairs an <code>action</code> (<code>hang_up</code>) with the <code>answered_by</code> verdicts that trigger it: <code>human</code>,
+<code>fax</code>, <code>unknown</code>, <code>machine_start</code>, <code>machine_end_beep</code>, <code>machine_end_silence</code>, or
+<code>machine_end_other</code>. The <code>machine_end_*</code> verdicts require <code>detect_message_end</code> mode. Verdicts
+without a rule leave the call running.</p>
+<pre><code class="language-json">{
+  &quot;telephony_call_config&quot;: {
+    &quot;twilio_machine_detection&quot;: {
+      &quot;mode&quot;: &quot;enable&quot;,
+      &quot;actions&quot;: [{ &quot;action&quot;: &quot;hang_up&quot;, &quot;answered_by&quot;: [&quot;machine_start&quot;, &quot;fax&quot;] }]
+    }
+  }
+}
+</code></pre>
 <h3>Dynamic Variables</h3>
 <p>Pass custom data to your agent's prompt using <code>dynamic_variables</code>. Reference them in your agent's prompt with <code>{{variable_name}}</code> syntax.</p>
 <h3>Branch and Environment Routing</h3>

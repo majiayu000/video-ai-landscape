@@ -89,8 +89,8 @@
 <tbody>
 <tr>
 <td>User profiles</td>
-<td>beta</td>
-<td><code>client.beta.userProfiles.create(...)</code> / <code>.retrieve(id)</code> / <code>.list()</code>. Pass the returned profile id on <code>client.beta.messages.create</code>. Requires a beta header - check the SDK's beta-headers reference for the current flag.</td>
+<td>non-beta</td>
+<td><code>client.userProfiles.create(...)</code> / <code>.retrieve(id)</code> / <code>.list()</code>. Pass the returned profile id as <code>user_profile_id</code> on <code>client.messages.create</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -110,6 +110,8 @@ const client = new Anthropic();
 
 // Explicit API key (only when you must inject a specific key)
 const client = new Anthropic({ apiKey: &quot;your-api-key&quot; });
+
+const client = new Anthropic({ defaultHeaders: { &quot;anthropic-workspace-id&quot;: &quot;wrkspc_...&quot; } }); // key not scoped to one workspace
 </code></pre>
 <hr />
 <h2>Basic Message Request</h2>
@@ -245,17 +247,17 @@ console.log(response.usage.input_tokens);                // uncached tokens (ful
 <hr />
 <h2>Extended Thinking</h2>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking. <code>budget_tokens</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - omit <code>thinking</code> (or send <code>{ type: "adaptive" }</code>, which is equivalent); <code>{ type: "disabled" }</code> returns a 400 at every effort, as does a thinking budget. Control depth with <code>output_config.effort</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - omitting <code>thinking</code> runs adaptive (<code>{ type: "adaptive" }</code> is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. <code>{ type: "disabled" }</code> is accepted only at effort <code>high</code> or lower; pairing it with <code>xhigh</code>/<code>max</code> returns a 400.
 <strong>Claude Haiku 5.5:</strong> adaptive thinking only, on by default; <code>budget_tokens</code> returns a 400.
 <strong>Older models:</strong> Use <code>thinking: {type: "enabled", budget_tokens: N}</code> (must be &lt; <code>max_tokens</code>, min 1024).</p>
 </blockquote>
-<pre><code class="language-typescript">// Fable 5 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
+<pre><code class="language-typescript">// Fable / Mythos 5/5.1/5.2 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
 const response = await client.messages.create({
   model: &quot;claude-opus-5-5&quot;,
   max_tokens: 16000,
-  thinking: { type: &quot;adaptive&quot;, display: &quot;summarized&quot; }, // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+  thinking: { type: &quot;adaptive&quot;, display: &quot;summarized&quot; }, // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
   output_config: { effort: &quot;high&quot; }, // low | medium | high | xhigh | max
   messages: [
     { role: &quot;user&quot;, content: &quot;Solve this math problem step by step...&quot; },
@@ -292,7 +294,7 @@ try {
 <p>All classes extend <code>Anthropic.APIError</code> with a typed <code>status</code> field. Check from most specific to least specific. See <a href="../../shared/error-codes.html">shared/error-codes.md</a> for the full error code reference.</p>
 <hr />
 <h2>Multi-Turn Conversations</h2>
-<p>The API is stateless - send the full conversation history each time. Use <code>Anthropic.MessageParam[]</code> to type the messages array:</p>
+<p>The API is stateless - send the full conversation history each time (unless you use a message thread: <code>shared/message-threads.md</code>). Use <code>Anthropic.MessageParam[]</code> to type the messages array:</p>
 <pre><code class="language-typescript">const messages: Anthropic.MessageParam[] = [
   { role: &quot;user&quot;, content: &quot;My name is Alice.&quot; },
   { role: &quot;assistant&quot;, content: &quot;Hello Alice! Nice to meet you.&quot; },
@@ -314,7 +316,7 @@ const response = await client.messages.create({
 <hr />
 <h3>Compaction (long conversations)</h3>
 <blockquote>
-<p><strong>Beta, Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.</strong> When conversations approach the 200K context window, compaction automatically summarizes earlier context server-side. The API returns a <code>compaction</code> block; you must pass it back on subsequent requests - append <code>response.content</code>, not just the text.</p>
+<p><strong>Beta, Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.</strong> When input tokens reach the compaction trigger (default 150K), compaction automatically summarizes earlier context server-side. The API returns a <code>compaction</code> block; you must pass it back on subsequent requests - append <code>response.content</code>, not just the text.</p>
 </blockquote>
 <pre><code class="language-typescript">import Anthropic from &quot;@anthropic-ai/sdk&quot;;
 
@@ -392,12 +394,12 @@ console.log(await chat(&quot;Now add rate limiting and error handling&quot;));
   console.log(`Explanation: ${response.stop_details.explanation}`);
 }
 </code></pre>
-<h3>Refusal Fallbacks (Claude Fable 5.1) - opt in by default</h3>
-<p>Fallbacks are <strong>opt-in</strong>: without them a refused request simply stops. Include the server-side <code>fallbacks</code> parameter in <code>claude-fable-5-1</code> code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
+<h3>Refusal Fallbacks (Claude Fable 5.2) - opt in by default</h3>
+<p>Fallbacks are <strong>opt-in</strong>: without them a refused request simply stops. Include the server-side <code>fallbacks</code> parameter in <code>claude-fable-5-2</code> code by default - on a policy decline the API re-runs the same request on the fallback model inside the same call. A mid-stream decline is billed at normal rates, and the rescue bills at the fallback model's own rates, with cache repricing applied automatically; for a decline before any output, see <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed">How refusals are billed</a>.</p>
 <pre><code class="language-typescript">const response = await client.beta.messages.create({
-  model: &quot;claude-fable-5-1&quot;,
+  model: &quot;claude-fable-5-2&quot;,
   max_tokens: 16000,
-  betas: [&quot;server-side-fallback-2026-06-01&quot;],
+  betas: [&quot;server-side-fallback-2026-07-01&quot;],
   fallbacks: [{ model: &quot;claude-opus-4-8&quot; }],
   messages: [{ role: &quot;user&quot;, content: &quot;...&quot; }],
 });
@@ -418,7 +420,7 @@ if (fallbackRan &amp;&amp; response.stop_reason !== &quot;refusal&quot;) {
   console.log(`Served by ${response.model}`);
 }
 </code></pre>
-<p>A <code>stop_reason: "refusal"</code> on the final response means the whole chain refused. The header must be exactly <code>server-side-fallback-2026-06-01</code> <strong>for this array form</strong>; the newer <code>fallbacks: "default"</code> scalar form uses <code>server-side-fallback-2026-07-01</code> instead (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features), and pairing either header with the other form returns a 400. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry - register the client-side <code>betaRefusalFallbackMiddleware</code> on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
+<p>A <code>stop_reason: "refusal"</code> on the final response means the whole chain refused. This array form takes <code>server-side-fallback-2026-06-01</code> or <code>-2026-07-01</code>; the <code>fallbacks: "default"</code> scalar form needs <code>-2026-07-01</code> (see <code>shared/model-migration.md</code> -&gt; Migrating to Claude Opus 5 -&gt; New API features). Any other <code>server-side-fallback-*</code> value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side <code>betaRefusalFallbackMiddleware</code> on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason.</p>
 <hr />
 <h2>Cost Optimization Strategies</h2>
 <h3>1. Use Prompt Caching for Repeated Context</h3>

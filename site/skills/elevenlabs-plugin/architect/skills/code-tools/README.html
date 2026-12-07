@@ -93,7 +93,7 @@
 <tr>
 <td><code>SKILL.md</code></td>
 <td>Entrypoint. Canonical <code>ctx</code> API, constraints, intake questions, fixed output template, anti-patterns.</td>
-<td>Claude Code, Cowork, Cursor — when triggered</td>
+<td>Claude Code, Cowork, Grok Build — when triggered</td>
 </tr>
 <tr>
 <td><code>examples.md</code></td>
@@ -141,13 +141,13 @@ ln -s /path/to/plugin/architect/skills/code-tools ~/.claude/skills/code-tools
 <li>Trigger with phrases like "write a code tool that looks up orders in Supabase".</li>
 </ol>
 <p>No API keys are stored in this skill. Credentials are mapped in the ElevenLabs UI <strong>Context object</strong> when you configure the tool.</p>
-<h3>3. Cursor</h3>
-<p>Cursor discovers project skills under <code>.cursor/skills/</code>. Symlink or copy:</p>
+<h3>3. Grok Build (formerly Cursor)</h3>
+<p>Grok Build discovers project skills under <code>.cursor/skills/</code>. Symlink or copy:</p>
 <pre><code class="language-bash">mkdir -p .cursor/skills
 ln -s /path/to/plugin/architect/skills/code-tools .cursor/skills/code-tools
 # or: cp -r /path/to/.../skills/code-tools .cursor/skills/
 </code></pre>
-<p>Cursor reads <code>SKILL.md</code> frontmatter and pulls the skill in when the chat matches. <code>examples.md</code> loads on demand when the skill instructs the agent to read it.</p>
+<p>Grok Build reads <code>SKILL.md</code> frontmatter and pulls the skill in when the chat matches. <code>examples.md</code> loads on demand when the skill instructs the agent to read it.</p>
 <h2>Requirements</h2>
 <ul>
 <li>Access to an ElevenLabs workspace where you can create a <strong>code tool</strong></li>

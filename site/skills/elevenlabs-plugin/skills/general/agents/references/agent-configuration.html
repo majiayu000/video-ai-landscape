@@ -538,6 +538,12 @@
 <td>Model ID (see LLM providers below)</td>
 </tr>
 <tr>
+<td><code>service_tier</code></td>
+<td>string</td>
+<td><code>"standard"</code></td>
+<td><code>standard</code> or <code>fast</code>. <code>fast</code> trades a per-token price premium for higher token throughput; only some models offer it (see <code>available_service_tiers</code> in <code>GET /v1/convai/llm/list</code>)</td>
+</tr>
+<tr>
 <td><code>temperature</code></td>
 <td>float</td>
 <td><code>0</code></td>
@@ -656,19 +662,19 @@ to resolve per-environment auth connections at runtime.</p>
 <tbody>
 <tr>
 <td>OpenAI</td>
-<td><code>gpt-6-sol</code>, <code>gpt-6-luna</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>, <code>gpt-5.6-luna</code>, <code>gpt-5.5</code>, <code>gpt-5.5-2026-04-23</code>, <code>gpt-5.4</code>, <code>gpt-5.4-mini</code>, <code>gpt-5.4-nano</code>, <code>gpt-5.4-2026-03-05</code>, <code>gpt-5.4-mini-2026-03-17</code>, <code>gpt-5.4-nano-2026-03-17</code>, <code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code>, <code>gpt-4.1-nano</code>, <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4-turbo</code></td>
+<td><code>gpt-6.1-sol</code>, <code>gpt-6.1-terra</code>, <code>gpt-6-sol</code>, <code>gpt-6-luna</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>, <code>gpt-5.6-luna</code>, <code>gpt-5.5</code>, <code>gpt-5.5-2026-04-23</code>, <code>gpt-5.4</code>, <code>gpt-5.4-mini</code>, <code>gpt-5.4-nano</code>, <code>gpt-5.4-2026-03-05</code>, <code>gpt-5.4-mini-2026-03-17</code>, <code>gpt-5.4-nano-2026-03-17</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code>, <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4-turbo</code></td>
 </tr>
 <tr>
 <td>Anthropic</td>
-<td><code>claude-opus-5-5</code>, <code>claude-opus-5</code>, <code>claude-opus-4-7</code>, <code>claude-sonnet-4-6</code>, <code>claude-sonnet-4-5</code>, <code>claude-sonnet-4</code>, <code>claude-haiku-4-5</code>, <code>claude-3-7-sonnet</code>, <code>claude-3-5-sonnet</code>, <code>claude-3-haiku</code></td>
+<td><code>claude-opus-5-5</code>, <code>claude-opus-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-opus-4-7</code>, <code>claude-opus-4-6</code>, <code>claude-sonnet-4-6</code>, <code>claude-sonnet-4</code>, <code>claude-haiku-4-5</code>, <code>claude-3-7-sonnet</code>, <code>claude-3-5-sonnet</code>, <code>claude-3-haiku</code></td>
 </tr>
 <tr>
 <td>Google</td>
-<td><code>gemini-3.8-flash</code>, <code>gemini-3.7-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.1-flash-lite-preview</code>, <code>gemini-3.1-pro-preview</code>, <code>gemini-3-pro-preview</code>, <code>gemini-3-flash-preview</code>, <code>gemini-2.5-flash</code>, <code>gemini-2.5-flash-lite</code>, <code>gemini-2.0-flash</code>, <code>gemini-2.0-flash-lite</code></td>
+<td><code>gemini-4-argon</code>, <code>gemini-3.8-flash</code>, <code>gemini-3.7-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.5-flash</code>, <code>gemini-3.5-flash-lite</code>, <code>gemini-3.1-flash-lite-preview</code>, <code>gemini-3.1-pro-preview</code>, <code>gemini-3-pro-preview</code>, <code>gemini-3-flash-preview</code>, <code>gemini-2.5-flash</code>, <code>gemini-2.5-flash-lite</code>, <code>gemini-2.0-flash</code>, <code>gemini-2.0-flash-lite</code></td>
 </tr>
 <tr>
 <td>ElevenLabs</td>
-<td><code>glm-52</code>, <code>deepseek-v41-flash</code>, <code>glm-45-air-fp8</code>, <code>qwen3-30b-a3b</code>, <code>qwen36-35b-a3b</code>, <code>qwen35-35b-a3b</code>, <code>qwen35-397b-a17b</code>, <code>gpt-oss-120b</code> (hosted, ultra-low latency)</td>
+<td><code>glm-52</code>, <code>deepseek-v41-flash</code>, <code>glm-45-air-fp8</code>, <code>qwen3-30b-a3b</code>, <code>qwen36-35b-a3b</code>, <code>qwen35-35b-a3b</code>, <code>qwen35-397b-a17b</code>, <code>nemotron-35-super-vl-nvfp4</code>, <code>gpt-oss-120b</code> (hosted, ultra-low latency)</td>
 </tr>
 <tr>
 <td>Custom</td>
@@ -992,7 +998,7 @@ capacity becomes available. It is disabled by default.</p>
 <tr>
 <td><code>model</code></td>
 <td>string</td>
-<td>LLM model used for custom guardrail evaluation, such as <code>gemini-2.5-flash-lite</code>, <code>claude-sonnet-4-6</code>, or <code>gpt-5.4-mini</code>.</td>
+<td>LLM model used for custom guardrail evaluation, such as <code>gemini-3.1-flash-lite</code>, <code>claude-sonnet-4-6</code>, or <code>gpt-5.4-mini</code>.</td>
 </tr>
 <tr>
 <td><code>history_message_count</code></td>
@@ -1468,7 +1474,7 @@ agent dependencies and recursively delete the contents of non-empty folders.</p>
 elevenlabs agents init
 
 # Create agent from template
-elevenlabs agents add &quot;My Agent&quot; --template complete
+elevenlabs agents add &quot;My Agent&quot; --template default
 elevenlabs agents add &quot;Support Bot&quot; --template customer-service
 
 # List agents
@@ -1490,12 +1496,12 @@ elevenlabs agents pull --update             # Override local configs
 elevenlabs agents templates list
 elevenlabs agents templates show &lt;template-name&gt;
 
-# Add tools
-elevenlabs tools add-webhook &quot;API Tool&quot;
-elevenlabs tools add-client &quot;UI Tool&quot;
+# Add tools (names use letters, numbers, - and _)
+elevenlabs tools add api-tool --type webhook
+elevenlabs tools add ui-tool --type client
 
 # Generate widget code
-elevenlabs agents widget &lt;agent-id&gt;
+elevenlabs agents widget embed &lt;agent-id&gt;
 </code></pre>
 <h3>SDK: List Agents</h3>
 <pre><code class="language-python">agents = client.conversational_ai.agents.list()
@@ -1683,7 +1689,7 @@ elevenlabs agents push
                 }
             }
         },
-        &quot;tts&quot;: {&quot;voice_id&quot;: &quot;XB0fDUnXU5powFXDhCwa&quot;, &quot;model_id&quot;: &quot;eleven_v4_turbo&quot;},
+        &quot;tts&quot;: {&quot;voice_id&quot;: &quot;EXAVITQu4vr4xnSDxMaL&quot;, &quot;model_id&quot;: &quot;eleven_v4_turbo&quot;},
         &quot;turn&quot;: {&quot;turn_eagerness&quot;: &quot;normal&quot;, &quot;turn_timeout&quot;: 7},
         &quot;conversation&quot;: {&quot;max_duration_seconds&quot;: 900}
     }

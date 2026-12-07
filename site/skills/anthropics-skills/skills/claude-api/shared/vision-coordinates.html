@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vision-coordinates · Anthropic 官方参照</title><style>
+  :root { color-scheme: light; --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b;
+    --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --code-bg:rgba(11,11,11,.05); }
+  :root:where(:not([data-theme="light"])) { @media (prefers-color-scheme: dark) {
+    color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --accent:#3987e5; --code-bg:rgba(255,255,255,.07); } }
+  :root[data-theme="dark"] { color-scheme: dark; --page:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink2:#c3c2b7; --grid:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --code-bg:rgba(255,255,255,.07); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); line-height:1.7; font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:10; display:flex; gap:16px; align-items:center;
+    padding:10px 24px; background:color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--grid); font-size:13px; }
+  .topbar a { color:var(--ink2); text-decoration:none; } .topbar a:hover { color:var(--accent); }
+  .topbar .crumb { color:var(--muted); }
+  .topbar button { margin-left:auto; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink2); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; }
+  main { max-width:880px; margin:0 auto; padding:36px 24px 90px; }
+  .meta { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 20px; margin-bottom:28px; font-size:13.5px; }
+  .meta .m-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .meta .m-tag { display:inline-block; font-size:11px; color:var(--accent); border:1px solid
+    color-mix(in srgb, var(--accent) 35%, transparent); border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }
+  .meta .m-desc { color:var(--ink2); white-space:pre-line; }
+  .meta .m-src { margin-top:8px; font-size:12px; color:var(--muted); }
+  .meta .m-src a { color:var(--muted); }
+  .md h1 { font-size:26px; line-height:1.3; margin:10px 0 16px; }
+  .md h2 { font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--grid); }
+  .md h3 { font-size:16px; margin:24px 0 8px; }
+  .md p, .md li { color:var(--ink); }
+  .md a { color:var(--accent); }
+  .md code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code-bg); padding:1.5px 6px; border-radius:5px; }
+  .md pre { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; line-height:1.55; }
+  .md pre code { background:none; padding:0; font-size:12.5px; white-space:pre; }
+  .md blockquote { margin:14px 0; padding:2px 18px; border-left:3px solid var(--accent);
+    background:var(--surface); border-radius:0 10px 10px 0; color:var(--ink2); }
+  .md table { border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0; display:block; overflow-x:auto; }
+  .md th, .md td { border:1px solid var(--grid); padding:7px 12px; text-align:left; vertical-align:top; }
+  .md th { background:var(--code-bg); font-size:12px; }
+  .md hr { border:none; border-top:1px solid var(--grid); margin:30px 0; }
+  .md img { max-width:100%; }
+  h2.list-head { font-size:17px; margin:30px 0 12px; border:none; }
+  .filelist { list-style:none; padding:0; margin:0; }
+  .filelist li { background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:13px 17px; margin-bottom:8px; }
+  .filelist a { color:var(--accent); text-decoration:none; font-weight:600; font-size:14px; }
+  .filelist a:hover { text-decoration:underline; }
+  .filelist .d { display:block; color:var(--ink2); font-size:12.5px; margin-top:3px; }
+  .filelist .plain a { color:var(--ink2); font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .card .gh { font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .card .gh a { color:var(--muted); }
+  .card p { font-size:13px; color:var(--ink2); margin:0 0 10px; }
+  .card a.go { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; font-weight:600; }
+  footer { max-width:880px; margin:0 auto; padding:0 24px 60px; font-size:12px; color:var(--muted); }
+</style><meta name="description" content="vision-coordinates · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<link rel="canonical" href="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/vision-coordinates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vision-coordinates · Anthropic 官方参照">
+<meta property="og:description" content="vision-coordinates · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta property="og:url" content="https://video-vendor-skills.pages.dev/skills/anthropics-skills/skills/claude-api/shared/vision-coordinates">
+<meta property="og:image" content="https://video-vendor-skills.pages.dev/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI 视频厂商 CLI / Skill / MCP · 报告首页预览">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vision-coordinates · Anthropic 官方参照">
+<meta name="twitter:description" content="vision-coordinates · Anthropic 官方参照。AI 视频厂商 CLI / Skill / MCP 调研资料，保留原文、来源链接与快照口径。">
+<meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
+<body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/vision-coordinates.md</span><button onclick="t()">🌓</button></nav>
+<main class="md"><h1>Image Coordinates and Resizing</h1>
+<p>Read this when code uses pixel coordinates Claude returns (bounding boxes, click points, UI elements), or needs the size Claude processes an image at.</p>
+<p>Coordinates are pixel positions in the image Claude processes: your image after any resize, with the origin at the top left. An image within the model's limits is not resized, so coordinates match it directly. A larger one is downscaled first, so its coordinates need converting back.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Models</th>
+<th>Max long edge</th>
+<th>Max visual tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-resolution</td>
+<td>Claude 4.7 and later models</td>
+<td>2576 px</td>
+<td>4784</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>All other models</td>
+<td>1568 px</td>
+<td>1568</td>
+</tr>
+</tbody>
+</table>
+<p>An image costs <code>ceil(width / 28) * ceil(height / 28)</code> visual tokens. Claude resizes to the largest aspect-preserving size that fits both limits, and for most photos and screenshots the token limit decides, not the edge. So compute the size rather than scaling to the edge limit: on the standard tier a 1920x1080 screenshot becomes 1456x819, not 1568x882, and a 1075x1520 scan becomes 924x1307 though both sides are under 1568.</p>
+<pre><code class="language-python">import math
+
+def resized_size(width, height, max_edge, max_tokens):
+    &quot;&quot;&quot;The size Claude resizes an image to, before padding. When porting, keep
+    Python's round(), which sends exact halves to the even neighbor, as the API does.&quot;&quot;&quot;
+    def fits(w, h):
+        return (math.ceil(w / 28) * 28 &lt;= max_edge and math.ceil(h / 28) * 28 &lt;= max_edge
+                and math.ceil(w / 28) * math.ceil(h / 28) &lt;= max_tokens)
+    if fits(width, height):
+        return width, height
+    if height &gt; width:
+        h, w = resized_size(height, width, max_edge, max_tokens)
+        return w, h
+    aspect = width / height
+    lo, hi = 1, width  # lo always fits; hi never fits
+    while lo + 1 &lt; hi:
+        mid = (lo + hi) // 2
+        if fits(mid, max(round(mid / aspect), 1)):
+            lo = mid
+        else:
+            hi = mid
+    return lo, max(round(lo / aspect), 1)
+</code></pre>
+<ul>
+<li><strong>Resize before sending (most reliable).</strong> Send the image at the size <code>resized_size</code> returns, then use the coordinates as they are on that resized image. To mark the original, scale them as in the next bullet.</li>
+<li><strong>Or rescale what comes back.</strong> Clamp x and y to the resized width and height, then compute <code>x_original = x * original_width / resized_width</code>, and the same for y. Use the limits of the model you called: the wrong tier silently shifts every coordinate.</li>
+<li><strong>Padding.</strong> Claude pads every image up to a multiple of 28 on the bottom and right. The origin doesn't move; never divide by the padded size, and don't pad it yourself.</li>
+<li><strong>Ask for pixels.</strong> Request absolute pixel coordinates in the prompt. Claude does poorly with normalized ones such as 0 to 1000; normalize in your own code.</li>
+<li><strong>Turn a silent resize into an error.</strong> Set <code>"transformations": {"oversized_image": "error"}</code> on the image block, and an image that would be resized gets a 400 naming the size that fits.</li>
+<li><strong>Computer use and browser use.</strong> With <code>computer_toolset_20260801</code> or <code>browser_toolset_20260801</code>, a screenshot over the limits is rejected when returned as a <code>tool_result</code>, not resized. With earlier computer tool versions, it is downscaled like any other image. Either way, resize it first, then scale coordinates back to your screen.</li>
+<li><strong>PDFs.</strong> Pages are rasterized server-side at sizes you don't control, so coordinates can't be reliably mapped back. Rasterize pages to images yourself.</li>
+</ul>
+<p>Full guide: <code>https://platform.claude.com/docs/en/build-with-claude/vision-coordinates.md</code></p></main>
+<footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
+<script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

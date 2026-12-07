@@ -80,22 +80,24 @@
 <main class="md"><div class="meta"><div class="m-name">agents</div><div class="m-desc">Build voice AI agents with ElevenLabs. Use when creating voice assistants, customer service bots, interactive voice characters, or any real-time voice conversation experience, and when configuring an agent&#x27;s tools, workflows, or procedures, including creating, editing, and publishing free-form and structured procedure drafts on an agent branch over the SDKs or REST API.</div><div class="m-src">源文件：<a href="https://github.com/elevenlabs/plugin/blob/main/skills/general/agents/SKILL.md" target="_blank" rel="noopener">elevenlabs/plugin/skills/general/agents/SKILL.md</a></div></div><h1>ElevenLabs Agents Platform</h1>
 <p>Build voice AI agents with natural conversations, multiple LLM providers, custom tools, and easy web embedding.</p>
 <blockquote>
-<p><strong>Setup:</strong> See <a href="references/installation.html">Installation Guide</a> for CLI and SDK setup.</p>
+<p><strong>Setup, before writing any code:</strong> if <code>ELEVENLABS_API_KEY</code> isn't set for this project, run <code>npx -y @elevenlabs/cli@latest onboard init</code> from the app's folder first and follow what it prints: it signs the user in and stores a key for the project, so nobody copies one by hand. When the user approved in the browser, that also signed the ElevenLabs CLI in, so don't run <code>elevenlabs auth login</code> after it. When they added the key by hand (on a remote machine), or a CLI command answers 401, load the env file into the command instead, for example <code>(set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; npx -y @elevenlabs/cli@latest agents list)</code>; the CLI reads a <code>.env</code> on its own. Otherwise see the <a href="references/installation.html">Installation Guide</a> for CLI and SDK setup.</p>
 </blockquote>
 <h2>Quick Start with CLI</h2>
 <p>The ElevenLabs CLI is the recommended way to create and manage agents:</p>
-<pre><code class="language-bash"># Install CLI and authenticate
+<pre><code class="language-bash"># Install CLI and authenticate. After onboarding, skip these two lines and run each
+# command below through npx instead, e.g. `npx -y @elevenlabs/cli@latest agents init`
 npm install -g @elevenlabs/cli
 elevenlabs auth login
 
 # Initialize project and create an agent
 elevenlabs agents init
-elevenlabs agents add &quot;My Assistant&quot; --template complete
+elevenlabs agents add &quot;My Assistant&quot; --template default
 
 # Push to ElevenLabs platform
 elevenlabs agents push
 </code></pre>
-<p><strong>Available templates:</strong> <code>complete</code>, <code>minimal</code>, <code>voice-only</code>, <code>text-only</code>, <code>customer-service</code>, <code>assistant</code></p>
+<p><strong>Available templates:</strong> <code>default</code>, <code>minimal</code>, <code>voice-only</code>, <code>text-only</code>, <code>customer-service</code>, <code>assistant</code></p>
+<p>Once the agent exists, give the user its links: they can talk to it at <code>https://elevenlabs.io/app/talk-to?agent_id=&lt;agent-id&gt;</code> and edit it at <code>https://elevenlabs.io/app/agents/agents/&lt;agent-id&gt;</code>. On a data residency account, use its region's host instead of <code>elevenlabs.io</code>, such as <code>eu.residency.elevenlabs.io</code>. The talk-to page only opens public agents, which is the default; for an agent with authentication enabled, give only the dashboard link.</p>
 <h3>Python</h3>
 <pre><code class="language-python">from elevenlabs import ElevenLabs
 
@@ -221,19 +223,19 @@ function App({ signedUrl }: { signedUrl: string }) {
 <tbody>
 <tr>
 <td>OpenAI</td>
-<td><code>gpt-6-sol</code>, <code>gpt-6-luna</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>, <code>gpt-5.6-luna</code>, <code>gpt-5.5</code>, <code>gpt-5.5-2026-04-23</code>, <code>gpt-5.4</code>, <code>gpt-5.4-mini</code>, <code>gpt-5.4-nano</code>, <code>gpt-5.4-2026-03-05</code>, <code>gpt-5.4-mini-2026-03-17</code>, <code>gpt-5.4-nano-2026-03-17</code>, <code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code>, <code>gpt-4.1-nano</code>, <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4-turbo</code></td>
+<td><code>gpt-6.1-sol</code>, <code>gpt-6.1-terra</code>, <code>gpt-6-sol</code>, <code>gpt-6-luna</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>, <code>gpt-5.6-luna</code>, <code>gpt-5.5</code>, <code>gpt-5.5-2026-04-23</code>, <code>gpt-5.4</code>, <code>gpt-5.4-mini</code>, <code>gpt-5.4-nano</code>, <code>gpt-5.4-2026-03-05</code>, <code>gpt-5.4-mini-2026-03-17</code>, <code>gpt-5.4-nano-2026-03-17</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code>, <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4-turbo</code></td>
 </tr>
 <tr>
 <td>Anthropic</td>
-<td><code>claude-opus-5-5</code>, <code>claude-opus-5</code>, <code>claude-opus-4-7</code>, <code>claude-sonnet-4-6</code>, <code>claude-sonnet-4-5</code>, <code>claude-sonnet-4</code>, <code>claude-haiku-4-5</code>, <code>claude-3-7-sonnet</code>, <code>claude-3-5-sonnet</code>, <code>claude-3-haiku</code></td>
+<td><code>claude-opus-5-5</code>, <code>claude-opus-5</code>, <code>claude-sonnet-5-5</code>, <code>claude-opus-4-7</code>, <code>claude-opus-4-6</code>, <code>claude-sonnet-4-6</code>, <code>claude-sonnet-4</code>, <code>claude-haiku-4-5</code>, <code>claude-3-7-sonnet</code>, <code>claude-3-5-sonnet</code>, <code>claude-3-haiku</code></td>
 </tr>
 <tr>
 <td>Google</td>
-<td><code>gemini-3.8-flash</code>, <code>gemini-3.7-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.1-flash-lite-preview</code>, <code>gemini-3.1-pro-preview</code>, <code>gemini-3-pro-preview</code>, <code>gemini-3-flash-preview</code>, <code>gemini-2.5-flash</code>, <code>gemini-2.5-flash-lite</code>, <code>gemini-2.0-flash</code>, <code>gemini-2.0-flash-lite</code></td>
+<td><code>gemini-4-argon</code>, <code>gemini-3.8-flash</code>, <code>gemini-3.7-flash</code>, <code>gemini-3.6-flash</code>, <code>gemini-3.5-flash</code>, <code>gemini-3.5-flash-lite</code>, <code>gemini-3.1-flash-lite-preview</code>, <code>gemini-3.1-pro-preview</code>, <code>gemini-3-pro-preview</code>, <code>gemini-3-flash-preview</code>, <code>gemini-2.5-flash</code>, <code>gemini-2.5-flash-lite</code>, <code>gemini-2.0-flash</code>, <code>gemini-2.0-flash-lite</code></td>
 </tr>
 <tr>
 <td>ElevenLabs</td>
-<td><code>glm-52</code>, <code>deepseek-v41-flash</code>, <code>glm-45-air-fp8</code>, <code>qwen3-30b-a3b</code>, <code>qwen36-35b-a3b</code>, <code>qwen35-35b-a3b</code>, <code>qwen35-397b-a17b</code>, <code>gpt-oss-120b</code></td>
+<td><code>glm-52</code>, <code>deepseek-v41-flash</code>, <code>glm-45-air-fp8</code>, <code>qwen3-30b-a3b</code>, <code>qwen36-35b-a3b</code>, <code>qwen35-35b-a3b</code>, <code>qwen35-397b-a17b</code>, <code>nemotron-35-super-vl-nvfp4</code>, <code>gpt-oss-120b</code></td>
 </tr>
 <tr>
 <td>Custom</td>
@@ -242,7 +244,8 @@ function App({ signedUrl }: { signedUrl: string }) {
 </tbody>
 </table>
 <p>Use <code>GET /v1/convai/llm/list</code> to inspect the current model catalog, including deprecation state, token/context limits, capability flags such as image-input support, and model-specific reasoning effort support.</p>
-<p><strong>Popular voices:</strong> <code>JBFqnCBsd6RMkjVDRZzb</code> (George), <code>EXAVITQu4vr4xnSDxMaL</code> (Sarah), <code>onwK4e9ZLuTAKqWW03F9</code> (Daniel), <code>XB0fDUnXU5powFXDhCwa</code> (Charlotte)</p>
+<p>To run an agent on an ElevenLabs Realtime model instead of a separate LLM and TTS model (<code>conversation_config.realtime_model</code>), use the <code>realtime</code> skill.</p>
+<p><strong>Popular voices:</strong> <code>JBFqnCBsd6RMkjVDRZzb</code> (George), <code>EXAVITQu4vr4xnSDxMaL</code> (Sarah), <code>onwK4e9ZLuTAKqWW03F9</code> (Daniel)</p>
 <p><strong>Turn eagerness:</strong> <code>patient</code> (waits longer for user to finish), <code>normal</code>, or <code>eager</code> (responds quickly)</p>
 <p>See <a href="references/agent-configuration.html">Agent Configuration</a> for all options.</p>
 <h2>System Prompt Structure</h2>
@@ -401,7 +404,7 @@ Add it to <code>conversation_config.agent.prompt.tools</code> with <code>type: "
 </table>
 <h2>Workflows</h2>
 <p>Route conversations through discrete steps with branching logic. Define under the agent's top-level <code>workflow</code> field. Reference: <a href="https://elevenlabs.io/docs/eleven-agents/customization/agent-workflows">Agent Workflows</a>.</p>
-<p><strong>Node types:</strong> <code>start</code> (ID must be <code>"start_node"</code>), <code>end</code>, <code>override_agent</code> (subagent step with <code>label</code> + <code>additional_prompt</code>), <code>dispatch_tool</code> (executes a tool with success/failure routing), <code>agent_transfer</code>, <code>transfer_to_number</code>.</p>
+<p><strong>Node types:</strong> <code>start</code> (ID must be <code>"start_node"</code>), <code>end</code> (<code>outcome</code> records the conversation as <code>success</code>, the default, or <code>failure</code>), <code>override_agent</code> (subagent step with <code>label</code> + <code>additional_prompt</code>), <code>dispatch_tool</code> (executes a tool with success/failure routing), <code>agent_transfer</code>, <code>transfer_to_number</code>.</p>
 <p><strong>Edge types:</strong> <code>unconditional</code>, <code>llm</code> (natural-language condition), <code>expression</code> (deterministic data check). Tool nodes have separate success/failure edges.</p>
 <p><strong>Scope tools per step</strong> with <code>additional_tool_ids</code> on a node — prevents the wrong tool firing at the wrong step. Set <code>additional_tool_ids: []</code> on conversational routing nodes such as greeting and <code>classify_intent</code> so they only converse:</p>
 <pre><code class="language-json">{
@@ -442,14 +445,15 @@ Add it to <code>conversation_config.agent.prompt.tools</code> with <code>type: "
 <ul>
 <li>Nothing reaches the live agent until you publish. Publishing is not a procedure endpoint; one PATCH on the agent versions every changed procedure draft on the branch.</li>
 <li><code>GET .../procedures/{procedure_id}</code> reads branch HEAD and returns <code>404</code> until that procedure's first publish. Read the <code>/draft</code> variant to see a procedure you just created; do not retry the create.</li>
-<li>Turning a structured procedure's steps into the form the agent executes is called compiling. When you publish, the platform validates every structured procedure on the branch, compiles them, and stores the result with the new version. You do not compile anything yourself and do not send a <code>workflow</code> in the request; <code>agents.update</code> with <code>branch_id</code> publishes, and compilation happens as part of that. The compiled result is currently visible as read-only nodes in the dashboard's Workflow tab. A failed publish writes nothing, so publishing is also the validation step. To validate without publishing, save an agent draft with <code>POST /v1/convai/agents/{agent_id}/drafts?branch_id=...</code>, sending the agent's current <code>name</code>, <code>conversation_config</code>, <code>platform_settings</code>, and <code>workflow</code> unchanged, then discard that agent draft with <code>DELETE</code> on the same path; see <a href="references/using-procedure-api.html#validate-without-publishing">Using the Procedure API</a>.</li>
+<li>Turning a structured procedure's steps into the form the agent executes is called compiling. The platform compiles every structured procedure when the agent draft is saved or the agent is published; authors never compile anything themselves. Both draft save and publish validate every structured procedure on the branch. A failed operation writes nothing. To validate without publishing, save an agent draft with <code>POST /v1/convai/agents/{agent_id}/drafts?branch_id=...</code>, sending the agent's current <code>name</code>, <code>conversation_config</code>, <code>platform_settings</code>, and <code>workflow</code> unchanged, then discard that agent draft with <code>DELETE</code> on the same path; see <a href="references/using-procedure-api.html#validate-without-publishing">Using the Procedure API</a>.</li>
 <li>If a structured procedure is invalid, the publish or draft save returns <code>400</code> with <code>status</code> <code>procedure_validation_failed</code> and <code>errors</code> keyed by procedure ID, each entry carrying the <code>path</code> of the offending field and a message. Nothing is written; repair the procedure draft and publish again.</li>
 <li>A draft update replaces the whole body. Read the draft first, then resend <code>name</code>, <code>type</code>, and <code>trigger</code> alongside the new <code>content</code>. <code>type</code> cannot change after creation.</li>
 <li><code>content</code> is markdown for a <code>free_form</code> procedure, and a JSON-encoded object with a <code>steps</code> array for a <code>deterministic</code> one. The trigger is the top-level <code>trigger</code> field in both cases, not part of <code>content</code>. Serialize it; do not hand-escape quotes.</li>
+<li>Manually authored workflow edges cannot connect to or from a structured procedure. Use a <code>sub_procedure</code> step to chain structured procedures; entry from a matching trigger and completion are platform-managed.</li>
 <li>A third <code>type</code>, <code>folder</code>, groups procedures in the dashboard. Folders carry no <code>content</code> or <code>trigger</code>; move a procedure into one with <code>POST .../procedures/{procedure_id}/move</code>.</li>
 <li>The agent keeps the five most recently started procedures in context. When more have been started, the content, inline tools, and knowledge base documents of the oldest free-form ones drop out of the prompt, although the procedures remain active. Keep procedures focused and use sub-procedures so that few are active at once.</li>
 <li>Routing is driven by the <code>trigger</code> text, not the procedure name. Write concrete, non-overlapping triggers that cover the phrasings a user would actually say. The model sees only a numbered menu of triggers; it never sees procedure names or IDs.</li>
-<li>To restrict the starting agent to selected procedures for one conversation, enable <code>platform_settings.overrides.enable_procedure_ids_from_client</code>, then pass their IDs as <code>procedure_ids</code> in conversation initiation data. An empty list disables all procedures for that starting agent.</li>
+<li>To restrict the starting agent to selected procedures for one conversation, enable <code>platform_settings.overrides.enable_procedure_ids_from_client</code>, then pass their IDs as <code>procedure_ids</code> in conversation initiation data. An empty list disables all procedures for that starting agent. The same setting allows <code>start_procedure_ids</code>: up to five free-form procedures that start with the conversation, for when the user's task is already known (for example from an IVR choice or the page hosting the widget).</li>
 <li>Procedure APIs require <code>elevenlabs</code> (Python) or <code>@elevenlabs/elevenlabs-js</code> at <code>2.60.0</code> or newer.</li>
 </ul>
 <h2>Guardrails</h2>
@@ -467,7 +471,7 @@ Add it to <code>conversation_config.agent.prompt.tools</code> with <code>type: "
           &quot;name&quot;: &quot;No medical diagnoses&quot;,
           &quot;prompt&quot;: &quot;Block the agent from providing medical diagnoses or treatment advice.&quot;,
           &quot;execution_mode&quot;: &quot;blocking&quot;,
-          &quot;model&quot;: &quot;gemini-2.5-flash-lite&quot;,
+          &quot;model&quot;: &quot;gemini-3.1-flash-lite&quot;,
           &quot;history_message_count&quot;: 1,
           &quot;trigger_action&quot;: {&quot;type&quot;: &quot;retry&quot;, &quot;feedback&quot;: &quot;Reason: {{trigger_reason}}&quot;}
         }]
@@ -581,9 +585,9 @@ elevenlabs agents pull --agent &lt;agent-id&gt;   # Import specific agent
 elevenlabs agents push              # Upload configurations
 elevenlabs agents push --dry-run    # Preview changes first
 
-# Add tools
-elevenlabs tools add-webhook &quot;Weather API&quot;
-elevenlabs tools add-client &quot;UI Tool&quot;
+# Add tools (names use letters, numbers, - and _)
+elevenlabs tools add weather-api --type webhook
+elevenlabs tools add ui-tool --type client
 </code></pre>
 <h3>Project Structure</h3>
 <p>The CLI creates a project structure for managing agents:</p>

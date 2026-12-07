@@ -80,7 +80,7 @@
 <main class="md"><h1>Using the Procedure API</h1>
 <p>Procedures are reusable instruction blocks that an agent runs when a trigger matches. Use the ElevenLabs CLI by default to create, edit, and publish them. Python and JavaScript SDKs are also available for application code. Reference: <a href="https://elevenlabs.io/docs/eleven-agents/customization/procedures.md">Procedures</a> · <a href="https://elevenlabs.io/docs/api-reference/agents/procedures/">API Reference</a>.</p>
 <p>For what belongs in <code>trigger</code> and <code>content</code>, see <a href="writing-procedures.html">Writing Procedures</a>.</p>
-<p>One term to know: turning a structured procedure's steps into the form the agent executes is called compiling. The platform compiles every structured procedure on the branch when you publish; you never compile anything yourself or send a <code>workflow</code> in a request. The compiled result is currently visible as read-only nodes in the dashboard's Workflow tab.</p>
+<p>Turning a structured procedure's steps into the form the agent executes is called compiling. The platform compiles every structured procedure when the agent draft is saved or the agent is published; authors never compile anything themselves. Both operations validate every structured procedure on the branch and return any errors. Workflow edges cannot connect to or from a structured procedure or its compiled elements. Use a Sub-procedure step to chain structured procedures; entry from a matching trigger and completion are platform-managed.</p>
 <p>The CLI exposes the complete procedure lifecycle, including draft operations.</p>
 <h2>Prerequisites</h2>
 <ul>
@@ -382,7 +382,6 @@ elevenlabs agents procedures drafts update \
 </code></pre>
 <p><code>errors</code> is keyed by procedure ID. Each entry carries the <code>path</code> of the offending field and a message naming the step. Repair every entry in the procedure draft and publish again. Each attempt reports the errors detected in that pass; fixing field-level errors may reveal structural errors on the next pass.</p>
 <p>Saving a procedure draft with <code>PATCH .../procedures/{procedure_id}/draft</code> does not validate structured content. The check happens at publish, or at agent draft save as described next.</p>
-<p>The legacy <code>POST .../procedures/compile</code> endpoint still exists as a dry-run for existing callers, but do not use it. It will eventually be deprecated.</p>
 <h3>Validate without publishing</h3>
 <p>A failed publish writes nothing, so when you are ready to publish, the publish itself is the validation step. Use the flow below only when you need to check structured content and are not ready to publish, for example while other edits on the branch are still pending, or on a protected branch you cannot publish to.</p>
 <p>Saving an agent draft runs the same validation as publish and returns the same <code>procedure_validation_failed</code> payload. This is how the dashboard surfaces errors while editing. The endpoint is <code>POST /v1/convai/agents/{agent_id}/drafts?branch_id=...</code> (<code>agents.drafts.create</code> in the SDKs). There is no CLI command for it.</p>

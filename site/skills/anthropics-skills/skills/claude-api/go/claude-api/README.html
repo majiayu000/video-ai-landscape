@@ -82,12 +82,13 @@
 <p><strong>Note:</strong> The Go SDK supports the Claude API and beta tool use with <code>BetaToolRunner</code>. Agent SDK is not yet available for Go.</p>
 </blockquote>
 <h2>Installation</h2>
-<pre><code class="language-bash">go get github.com/anthropics/anthropic-sdk-go
+<pre><code class="language-bash">go get github.com/anthropics/anthropic-sdk-go/v2
 </code></pre>
+<p>Other task pages: <code>batches.md</code> has message batches. <code>tool-use.md</code> has code execution results and generated files, Agent Skills, container reuse, programmatic tool calling, input examples and the MCP connector.</p>
 <h2>Client Initialization</h2>
 <pre><code class="language-go">import (
-    &quot;github.com/anthropics/anthropic-sdk-go&quot;
-    &quot;github.com/anthropics/anthropic-sdk-go/option&quot;
+    &quot;github.com/anthropics/anthropic-sdk-go/v2&quot;
+    &quot;github.com/anthropics/anthropic-sdk-go/v2/option&quot;
 )
 
 // Default (uses ANTHROPIC_API_KEY env var)
@@ -97,10 +98,13 @@ client := anthropic.NewClient()
 client := anthropic.NewClient(
     option.WithAPIKey(&quot;your-api-key&quot;),
 )
+
+// Key not scoped to one workspace
+client := anthropic.NewClient(option.WithHeader(&quot;anthropic-workspace-id&quot;, &quot;wrkspc_...&quot;))
 </code></pre>
 <hr />
 <h2>Model IDs</h2>
-<p><code>anthropic.Model</code> is an alias for <code>string</code>, so pass the model as its plain id: <code>Model: "claude-opus-5-5"</code>. Default to Claude Opus 5.5 unless the user specifies otherwise; if they ask for Fable or the most powerful model, use <code>"claude-fable-5-1"</code>; if they ask for a cheaper tier, use the current generation - <code>"claude-sonnet-5-5"</code> or <code>"claude-haiku-5-5"</code> (see <code>shared/models.md</code> for the full resolution table).</p>
+<p><code>anthropic.Model</code> is an alias for <code>string</code>, so pass the model as its plain id: <code>Model: "claude-opus-5-5"</code>. Default to Claude Opus 5.5 unless the user specifies otherwise; if they ask for Fable or the most powerful model, use <code>"claude-fable-5-2"</code>; if they ask for a cheaper tier, use the current generation - <code>"claude-sonnet-5-5"</code> or <code>"claude-haiku-5-5"</code> (see <code>shared/models.md</code> for the full resolution table).</p>
 <p>The SDK also ships typed <code>anthropic.ModelClaude*</code> constants, but they lag model launches - a given SDK release may have constants only for previous-generation models. Do not pick a model because it has a typed constant; the string id works for every model on every SDK version. Check the SDK release notes before assuming a typed constant exists for a current model.</p>
 <hr />
 <h2>Basic Message Request</h2>
@@ -128,7 +132,7 @@ for _, block := range response.Content {
 <p>Derived from <code>anthropic-sdk-go/message.go</code> (<code>ThinkingConfigParamUnion</code>, <code>ThinkingConfigAdaptiveParam</code>).</p>
 <pre><code class="language-go">// There is no ThinkingConfigParamOfAdaptive helper - construct the union
 // struct-literal directly and take the address of the variant.
-// display opt-in: default is omitted (empty thinking text) on Fable 5/5.1, Mythos 5/5.1, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+// display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
 adaptive := anthropic.ThinkingConfigAdaptiveParam{Display: anthropic.ThinkingConfigAdaptiveDisplaySummarized}
 params := anthropic.MessageNewParams{
     Model:     &quot;claude-opus-5-5&quot;,
@@ -155,7 +159,7 @@ for _, block := range resp.Content {
 }
 </code></pre>
 <blockquote>
-<p><strong>Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (above). <code>ThinkingConfigParamOfEnabled(budgetTokens)</code> is removed on Fable 5, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+<p><strong>Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:</strong> Use adaptive thinking (above). <code>ThinkingConfigParamOfEnabled(budgetTokens)</code> is removed on Fable / Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
 <strong>Claude Opus 5.5:</strong> thinking is always on - leave <code>Thinking</code> unset (or send the adaptive union, which is equivalent); <code>OfDisabled</code> returns a 400 at every effort, as does <code>ThinkingConfigParamOfEnabled</code>. Control depth with <code>Effort</code> under <code>OutputConfig</code> instead - the default is <code>medium</code> on this model, where Claude Opus 5 defaults to <code>high</code>.
 <strong>Claude Opus 5:</strong> thinking is on by default - leaving <code>Thinking</code> unset runs adaptive (the adaptive union is equivalent), unlike Opus 4.8/4.7 where leaving it unset meant no thinking.
 <strong>Older models:</strong> Use <code>anthropic.ThinkingConfigParamOfEnabled(N)</code> (budget must be &lt; <code>MaxTokens</code>, min 1024).</p>
@@ -171,6 +175,10 @@ for _, block := range resp.Content {
 </code></pre>
 <p>For 1-hour TTL: <code>anthropic.CacheControlEphemeralParam{TTL: anthropic.CacheControlEphemeralTTLTTL1h}</code>. There's also a top-level <code>CacheControl</code> on <code>MessageNewParams</code> that auto-places on the last cacheable block.</p>
 <p>Verify hits via <code>resp.Usage.CacheCreationInputTokens</code> / <code>resp.Usage.CacheReadInputTokens</code>.</p>
+<p><strong>Cache diagnostics:</strong> send <code>Diagnostics</code> on every turn. <code>DiagnosticsParam{}</code> sends nothing, so the first turn needs an explicit null:</p>
+<pre><code class="language-go">Diagnostics: anthropic.DiagnosticsParam{PreviousMessageID: param.Null[string]()},          // first turn; param is .../v2/packages/param
+Diagnostics: anthropic.DiagnosticsParam{PreviousMessageID: anthropic.String(previous.ID)}, // later turns
+</code></pre>
 <hr />
 <h2>Stop Details</h2>
 <p>When <code>StopReason</code> is <code>anthropic.StopReasonRefusal</code>, the response includes structured <code>StopDetails</code>:</p>
@@ -179,7 +187,7 @@ for _, block := range resp.Content {
     fmt.Println(&quot;Explanation:&quot;, resp.StopDetails.Explanation)
 }
 </code></pre>
-<p><strong>Refusal fallbacks (Claude Fable 5.1) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. In <code>claude-fable-5-1</code> code, include <code>Fallbacks: []anthropic.BetaFallbackParam{{Model: "claude-opus-4-8"}}</code> plus the <code>anthropic.AnthropicBetaServerSideFallback2026_06_01</code> beta on <code>client.Beta.Messages.New</code> by default - a policy decline is re-served by the fallback model inside the same call. Not available on Amazon Bedrock, Vertex AI, or Microsoft Foundry - register the client-side middleware there: <code>option.WithMiddleware(betafallback.BetaRefusalFallbackMiddleware(...))</code> from <code>lib/betafallback</code>, with per-conversation state via <code>betafallback.WithBetaFallbackState(&amp;betafallback.BetaFallbackState{})</code>. Full semantics (billing, sticky routing, streaming) and a runnable example: <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason, and the Go SDK repo's <code>examples/</code> (WebFetch via <code>shared/live-sources.md</code>).</p>
+<p><strong>Refusal fallbacks (Claude Fable 5.2) - opt in by default.</strong> Fallbacks are opt-in: without them a refused request simply stops. In <code>claude-fable-5-2</code> code, include <code>Fallbacks: anthropic.BetaFallbacksParamUnion{OfBetaFallbackArray: []anthropic.BetaFallbackParam{{Model: anthropic.ModelClaudeOpus4_8}}}</code> plus the <code>anthropic.AnthropicBetaServerSideFallback2026_07_01</code> beta on <code>client.Beta.Messages.New</code> by default - a policy decline is re-served by the fallback model inside the same call. Documented only for the Claude API and Claude Models on Google Cloud (Anthropic managed). Elsewhere, register the client-side middleware: <code>option.WithMiddleware(betafallback.BetaRefusalFallbackMiddleware(...))</code> from <code>lib/betafallback</code>, with per-conversation state via <code>betafallback.WithBetaFallbackState(&amp;betafallback.BetaFallbackState{})</code>. Full semantics (billing, sticky routing, streaming) and a runnable example: <code>shared/model-migration.md</code> -&gt; Migrating to Claude Fable 5.1 -&gt; <code>refusal</code> stop reason, and the Go SDK repo's <code>examples/</code> (fetch it from <code>shared/live-sources.md</code>).</p>
 <hr />
 <h2>PDF / Document Input</h2>
 <p><code>NewDocumentBlock</code> generic helper accepts any source type. <code>MediaType</code>/<code>Type</code> are auto-set.</p>
@@ -221,6 +229,30 @@ for _, block := range resp.Content {
     }
 }
 </code></pre>
-<p>Other edit types: <code>BetaClearToolUses20250919EditParam</code>, <code>BetaClearThinking20251015EditParam</code> - these need <code>Betas: []anthropic.AnthropicBeta{"context-management-2025-06-27"}</code>, not <code>compact-2026-01-12</code>.</p></main>
+<p>Other edit types: <code>BetaClearToolUses20250919EditParam</code>, <code>BetaClearThinking20251015EditParam</code> - these need <code>Betas: []anthropic.AnthropicBeta{"context-management-2025-06-27"}</code>, not <code>compact-2026-01-12</code>.</p>
+<p><strong>Clearing old tool results</strong> (beta <code>anthropic.AnthropicBetaContextManagement2025_06_27</code>). <code>Keep</code> and <code>ClearAtLeast</code> are plain structs; <code>Trigger</code> is a union:</p>
+<pre><code class="language-go">ContextManagement: anthropic.BetaContextManagementConfigParam{
+    Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
+        {OfClearToolUses20250919: &amp;anthropic.BetaClearToolUses20250919EditParam{
+            Trigger:      anthropic.BetaClearToolUses20250919EditTriggerUnionParam{OfInputTokens: &amp;anthropic.BetaInputTokensTriggerParam{Value: 30000}},
+            Keep:         anthropic.BetaToolUsesKeepParam{Value: 3},
+            ClearAtLeast: anthropic.BetaInputTokensClearAtLeastParam{Value: 5000},
+        }},
+    },
+},
+</code></pre>
+<hr />
+<h2>Search Results (RAG with Citations)</h2>
+<p>Pass your own retrieved text as <code>search_result</code> blocks, in a user message or inside a tool result. Cited text comes back on each <code>TextBlock</code>'s <code>Citations</code>.</p>
+<pre><code class="language-go">anthropic.NewUserMessage(
+    anthropic.ContentBlockParamUnion{OfSearchResult: &amp;anthropic.SearchResultBlockParam{
+        Source:    &quot;https://docs.example.com/auth&quot;,
+        Title:     &quot;Authentication&quot;,
+        Content:   []anthropic.TextBlockParam{{Text: &quot;Send the API key in the Authorization header.&quot;}},
+        Citations: anthropic.CitationsConfigParam{Enabled: anthropic.Bool(true)},
+    }},
+    anthropic.NewTextBlock(&quot;How do I authenticate?&quot;),
+)
+</code></pre></main>
 <footer>AI 视频厂商 CLI / Skill / MCP 全景对比 · 技能库 · <a href="/" style="color:var(--muted)">返回报告</a></footer>
 <script>function t(){const r=document.documentElement;const d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark';}</script></body></html>

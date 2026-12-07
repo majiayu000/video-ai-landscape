@@ -125,7 +125,7 @@ Environment (template) --&gt; Container (tool execution workspace)
                                  +-- Conversation (event stream in/out)
 </code></pre>
 <blockquote>
-<p><strong>Agent creation is a prerequisite.</strong> Sessions reference a pre-created agent by ID - <code>model</code>/<code>system</code>/<code>tools</code> live on the agent object, never on the session. Every flow starts with <code>POST /v1/agents</code>.</p>
+<p><strong>Agent creation is a prerequisite.</strong> Sessions reference a pre-created agent by ID - <code>model</code>/<code>system</code>/<code>tools</code> are set on the agent object; a session can override them for that session only (§ Override agent configuration for a session). Every flow starts with <code>POST /v1/agents</code>.</p>
 </blockquote>
 <hr />
 <h2>Session Lifecycle</h2>
@@ -401,7 +401,7 @@ const session = await client.beta.sessions.create(
 <li>Rejections: more than one <code>user.define_outcome</code> -&gt; 400; a <code>user.define_outcome</code> without a <code>rubric</code> -&gt; 400; more than 100 file-sourced <code>document</code> content blocks across the whole list -&gt; 400; a request body over 32 MB -&gt; 413.</li>
 </ul>
 <p>An outcome-driven session is therefore a single call - pass one <code>user.define_outcome</code> in <code>initial_events</code> instead of creating the session and then sending the event (see <code>shared/managed-agents-outcomes.md</code>).</p>
-<p><strong>Agent configuration fields</strong> (passed to <code>agents.create()</code>, not <code>sessions.create()</code>):</p>
+<p><strong>Agent configuration fields</strong> (passed to <code>agents.create()</code>):</p>
 <table>
 <thead>
 <tr>
@@ -422,7 +422,7 @@ const session = await client.beta.sessions.create(
 <td><code>model</code></td>
 <td>string or object</td>
 <td><strong>Yes</strong></td>
-<td>Claude model ID (bare string, or an object taking <code>id</code>, <code>speed</code>, <code>effort</code>, and <code>inference_geo</code>). All Claude 4.5+ models supported. See § Effort on the agent model and § Pinning inference geography below.</td>
+<td>Claude model ID (bare string, or an object taking <code>id</code>, <code>speed</code>, <code>effort</code>, and <code>inference_geo</code>). See § Effort on the agent model and § Pinning inference geography below.</td>
 </tr>
 <tr>
 <td><code>system</code></td>
@@ -434,7 +434,7 @@ const session = await client.beta.sessions.create(
 <td><code>tools</code></td>
 <td>array</td>
 <td>No</td>
-<td>Encompasses three kinds: (1) pre-built Claude Agent tools (<code>agent_toolset_20260401</code>), (2) MCP tools (<code>mcp_toolset</code>), and (3) custom client-side tools. Max 128.</td>
+<td>Encompasses three kinds: (1) pre-built Claude Agent tools (<code>agent_toolset_20260401</code>), (2) MCP tools (<code>mcp_toolset</code>), and (3) custom client-side tools. Max 256.</td>
 </tr>
 <tr>
 <td><code>mcp_servers</code></td>
@@ -446,7 +446,7 @@ const session = await client.beta.sessions.create(
 <td><code>skills</code></td>
 <td>array</td>
 <td>No</td>
-<td>Customized "best-practices" context with progressive disclosure. Max 20. See <code>shared/managed-agents-tools.md</code> -&gt; Skills.</td>
+<td>Customized "best-practices" context with progressive disclosure. Max 500. See <code>shared/managed-agents-tools.md</code> -&gt; Skills.</td>
 </tr>
 <tr>
 <td><code>description</code></td>
@@ -458,7 +458,7 @@ const session = await client.beta.sessions.create(
 <td><code>multiagent</code></td>
 <td>object</td>
 <td>No</td>
-<td><code>{type: "coordinator", agents: [...]}</code> - roster this agent may delegate to. See <code>shared/managed-agents-multiagent.md</code>.</td>
+<td><code>{type: "multiagent_20261001", subagents: {type: "enabled", predefined_agents: [...]}, workflows: {type: "enabled"}}</code> - roster this agent may delegate to, and dynamic workflows (on unless disabled; add the system-prompt line for runs). See <code>shared/managed-agents-multiagent.md</code>.</td>
 </tr>
 <tr>
 <td><code>metadata</code></td>
@@ -543,7 +543,7 @@ const session = await client.beta.sessions.create(
 <td><code>skills</code></td>
 <td>array</td>
 <td>No</td>
-<td>Skill references (max 20)</td>
+<td>Skill references (max 500)</td>
 </tr>
 <tr>
 <td><code>description</code></td>
@@ -555,7 +555,7 @@ const session = await client.beta.sessions.create(
 <td><code>multiagent</code></td>
 <td>object</td>
 <td>No</td>
-<td>Coordinator roster - see <code>shared/managed-agents-multiagent.md</code></td>
+<td>Subagents, dynamic workflows, advisor - see <code>shared/managed-agents-multiagent.md</code></td>
 </tr>
 <tr>
 <td><code>metadata</code></td>
@@ -593,7 +593,7 @@ const session = await client.beta.sessions.create(
 <li>Like <code>effort</code>, an <code>inference_geo</code> inside a per-session <code>model</code> override <strong>is applied</strong> - and because overrides replace the <code>model</code> object in full, an override that <em>omits</em> <code>inference_geo</code> clears the agent's pin for that session.</li>
 </ul>
 <h3>Versioning</h3>
-<p>Each <code>POST /v1/agents/{id}</code> (update) creates a new immutable version - a sequential integer, starting at 1 and incrementing on each update. The agent's history is append-only - you can't edit a past version.</p>
+<p>Each <code>POST /v1/agents/{id}</code> (update) that changes the agent creates a new immutable version - a sequential integer, starting at 1 and incrementing on each such update; an update that changes nothing returns the current version. The agent's history is append-only - you can't edit a past version.</p>
 <p><strong><code>version</code> on update is optional.</strong> Supply it for optimistic concurrency, or omit it to apply the update unconditionally:</p>
 <table>
 <thead>
@@ -662,7 +662,7 @@ const session = await client.beta.sessions.create(
 </tbody>
 </table>
 <blockquote>
-<p>Warning: <strong>Archive is permanent.</strong> Archiving makes the agent read-only: existing sessions continue to run, but <strong>new sessions cannot reference it</strong>, and there is no unarchive. Since agents have no <code>delete</code>, this is the terminal lifecycle state. Never archive a production agent as routine cleanup - confirm with the user first.</p>
+<p>Warning: <strong>Archive is permanent.</strong> Archiving makes the agent read-only: existing sessions continue to run, but <strong>new sessions cannot reference it</strong>, and there is no unarchive. Since agents have no <code>delete</code>, this is the terminal lifecycle state. Never archive a production agent as routine cleanup.</p>
 </blockquote>
 <h3>Using an Agent in a Session</h3>
 <p>Reference the agent by string ID (latest version) or by object with an explicit version:</p>

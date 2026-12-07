@@ -78,13 +78,11 @@
 <meta name="twitter:image" content="https://video-vendor-skills.pages.dev/social-card.png"></head>
 <body><nav class="topbar"><a href="/">← 对比报告</a><span class="crumb">/</span><a href="/skills/">技能库</a><span class="crumb">/</span><a href="/skills/anthropics-skills/">anthropics-skills</a><span class="crumb">/</span><span class="crumb">skills/claude-api/shared/live-sources.md</span><button onclick="t()">🌓</button></nav>
 <main class="md"><h1>Live Documentation Sources</h1>
-<p>This file contains WebFetch URLs for fetching current information from platform.claude.com and Agent SDK repositories. Use these when users need the latest data that may have changed since the cached content was last updated.</p>
-<h2>When to Use WebFetch</h2>
+<p>This file lists the URLs of the current docs on platform.claude.com and of the SDK repositories, with what to look for on each.</p>
+<h2>How to fetch</h2>
 <ul>
-<li>User explicitly asks for "latest" or "current" information</li>
-<li>Cached data seems incorrect</li>
-<li>User asks about features not covered in cached content</li>
-<li>User needs specific API details or examples</li>
+<li>The recommended way is the Claude Platform docs MCP server. If its tools <code>search_docs</code> and <code>get_doc</code> are available in this session, use them; it also has <code>get_navigation</code> and <code>get_api_endpoint</code>. A tool is this server's only if its server's name contains <code>claude-platform</code>; in Claude Code the full name starts with <code>mcp__</code> and that server name, such as <code>mcp__claude-platform-docs__search_docs</code>. A <code>search_docs</code> tool of any other server is not this server's.</li>
+<li>If the docs MCP server's tools are not available, or a call to one of them fails, use a web fetch tool or <code>curl</code> (docs URLs ending in <code>.md</code> return Markdown). Try the fetch rather than assuming it's blocked.</li>
 </ul>
 <h2>Claude API Documentation URLs</h2>
 <h3>Models &amp; Pricing</h3>
@@ -93,19 +91,29 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Models Overview</td>
 <td><code>https://platform.claude.com/docs/en/about-claude/models/overview.md</code></td>
-<td>"Extract current model IDs, context windows, and pricing for all Claude models"</td>
+<td>"Extract current model IDs, context windows, pricing, and comparative latency for all Claude models"</td>
 </tr>
 <tr>
 <td>Migration Guide</td>
 <td><code>https://platform.claude.com/docs/en/about-claude/models/migration-guide.md</code></td>
-<td>"Extract breaking changes, deprecated parameters, and per-model migration steps when moving to a newer Claude model"</td>
+<td>"List the per-model migration guides, so the one for the target model can be fetched next"</td>
+</tr>
+<tr>
+<td>What's New in Claude Fable 5.2</td>
+<td><code>https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2.md</code></td>
+<td>"Extract capabilities, API changes, and availability for Claude Fable 5.2 and Claude Mythos 5.2"</td>
+</tr>
+<tr>
+<td>Prompting Claude Fable 5.2</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md</code></td>
+<td>"Extract prompt text and advice on effort, early stopping, approvals, code ownership, progress updates, subagents, built-up caution, instructions and harnesses written for earlier models, reports and refusals, and the order to apply that advice, for Claude Fable 5.2 and Claude Mythos 5.2"</td>
 </tr>
 <tr>
 <td>Introducing Claude Fable 5</td>
@@ -120,7 +128,22 @@
 <tr>
 <td>Cost Optimization</td>
 <td><code>https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md</code></td>
-<td>"Extract measured cost levers, cache and batch savings, effort and model cost-per-task comparisons, budget controls, and multi-model guidance"</td>
+<td>"Extract measured cost levers, cache and batch savings, effort and model cost-per-task comparisons, budget controls, multi-model guidance, and how to tell the model that time matters and show it the elapsed time"</td>
+</tr>
+<tr>
+<td>Reduce Latency</td>
+<td><code>https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md</code></td>
+<td>"Extract every way the page lists to reduce latency, and how it says to measure latency"</td>
+</tr>
+<tr>
+<td>Release Notes</td>
+<td><code>https://platform.claude.com/docs/en/release-notes/overview.md</code></td>
+<td>"Extract recent entries that add or change a model, feature, parameter or default, with dates"</td>
+</tr>
+<tr>
+<td>Features Overview</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/overview.md</code></td>
+<td>"Extract the list of features with what each is for and where it is available"</td>
 </tr>
 </tbody>
 </table>
@@ -130,7 +153,7 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -145,9 +168,19 @@
 <td>"Extract adaptive thinking setup, effort levels, and Claude Opus 5.5 usage examples"</td>
 </tr>
 <tr>
+<td>Thinking</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/thinking.md</code></td>
+<td>"Extract the thinking configuration per model, which models can run without thinking and how to check it through the Models API, the display options with their beta headers and streaming behavior, which models write progress updates, and how thinking relates to effort"</td>
+</tr>
+<tr>
 <td>Effort Parameter</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/effort.md</code></td>
-<td>"Extract effort levels, cost-quality tradeoffs, and interaction with thinking"</td>
+<td>"Extract effort levels, cost-quality tradeoffs, interaction with thinking, and the two ways to change effort mid-conversation"</td>
+</tr>
+<tr>
+<td>Per-message Effort</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/effort-per-message.md</code></td>
+<td>"Extract the per-message effort request shape (system message and beta header), where the message must go, when a change takes effect and how long it holds, its errors and restrictions, and the platforms and models that support it"</td>
 </tr>
 <tr>
 <td>Tool Use</td>
@@ -162,7 +195,32 @@
 <tr>
 <td>Prompt Caching</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md</code></td>
-<td>"Extract cache_control usage, pricing benefits, and implementation examples"</td>
+<td>"Extract cache_control usage, cache durations, pre-warming and what it rejects, what invalidates the cache, concurrent-request timing, pricing benefits, and implementation examples"</td>
+</tr>
+<tr>
+<td>Cache Diagnostics</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md</code></td>
+<td>"Extract how to find out why a request missed the prompt cache, and any beta header it needs"</td>
+</tr>
+<tr>
+<td>Preserved Thinking</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md</code></td>
+<td>"Extract which edits to earlier turns are checked, on which models, what a failed check does on each, and how to handle both outcomes"</td>
+</tr>
+<tr>
+<td>Fast Mode</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/fast-mode.md</code></td>
+<td>"Extract supported models and which need a beta header, platform availability, access, pricing and which tokens it applies to, what it can't be combined with, rate limits, what fast mode speeds up (output tokens per second versus time to first token), caching interaction, and the fallback pattern"</td>
+</tr>
+<tr>
+<td>Task Budgets</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/task-budgets.md</code></td>
+<td>"Extract what a task budget counts, how the model sees and paces to it, supported models and beta header, and what happens when it runs out"</td>
+</tr>
+<tr>
+<td>Mid-conversation System Messages</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md</code></td>
+<td>"Extract how to append a system message mid-conversation, which models accept it, turn-scoped messages and their beta header, and the effect on the prompt cache"</td>
 </tr>
 </tbody>
 </table>
@@ -172,14 +230,14 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Vision</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/vision.md</code></td>
-<td>"Extract supported image formats, size limits, and code examples"</td>
+<td>"Extract supported image formats, size limits, resolution and token cost, and code examples"</td>
 </tr>
 <tr>
 <td>PDF Support</td>
@@ -194,10 +252,15 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Create a Message</td>
+<td><code>https://platform.claude.com/docs/en/api/messages/create.md</code></td>
+<td>"Extract the response fields, the usage object including cache and thinking token counts, stop reasons, and the streaming event types"</td>
+</tr>
 <tr>
 <td>Batch Processing</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/batch-processing.md</code></td>
@@ -206,7 +269,7 @@
 <tr>
 <td>Files API</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/files.md</code></td>
-<td>"Extract file upload, download, referencing in messages, supported types, and the migration steps from files-api-2025-04-14"</td>
+<td>"Extract file upload, download, expiration (expires_in_seconds), referencing in messages, supported types, and the migration steps from files-api-2025-04-14"</td>
 </tr>
 <tr>
 <td>Token Counting</td>
@@ -219,9 +282,14 @@
 <td>"Extract current rate limits by tier and model"</td>
 </tr>
 <tr>
-<td>Usage and Cost Admin API</td>
-<td><code>https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md</code></td>
-<td>"Extract the usage_report and cost_report endpoints, Admin API key requirements, filter and group_by dimensions, token fields, and granularity limits"</td>
+<td>Usage and Cost Analytics API</td>
+<td><code>https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md</code></td>
+<td>"Extract the usage and cost endpoints, the beta header, credentials for each organization type and platform, dimensions and filters, date-range and time-bucket limits, data freshness, and the migration table from the legacy reports"</td>
+</tr>
+<tr>
+<td>API versions</td>
+<td><code>https://platform.claude.com/docs/en/api/versioning.md</code></td>
+<td>"Extract each version's migration guide URL"</td>
 </tr>
 <tr>
 <td>Errors</td>
@@ -230,8 +298,13 @@
 </tr>
 <tr>
 <td>Amazon Bedrock</td>
-<td><code>https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock.md</code></td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md</code></td>
 <td>"Extract the AnthropicBedrockMantle client per language, <code>anthropic.</code>-prefixed model IDs, auth paths, feature availability, and regions"</td>
+</tr>
+<tr>
+<td>Amazon Bedrock (<code>bedrock-runtime</code>)</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md</code></td>
+<td>"Extract the AnthropicBedrock client per language, the model IDs, the global and regional endpoints, and the features not supported"</td>
 </tr>
 <tr>
 <td>Claude Platform on AWS</td>
@@ -243,15 +316,58 @@
 <td><code>https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions.md</code></td>
 <td>"Extract the IAM action names, resource ARNs, and policy examples required for each API capability"</td>
 </tr>
+<tr>
+<td>Claude Models on Google Cloud (Anthropic managed)</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed.md</code></td>
+<td>"Extract the AnthropicGoogleCloud client per language, credentials, settings, and unsupported features"</td>
+</tr>
 </tbody>
 </table>
+<h3>OpenTelemetry</h3>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>URL</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenTelemetry overview</td>
+<td><code>https://platform.claude.com/docs/en/manage-claude/opentelemetry.md</code></td>
+<td>"Extract SDK vs API tracing coverage, content modes and limits, example traces, and token counting rules"</td>
+</tr>
+<tr>
+<td>SDK tracing</td>
+<td><code>https://platform.claude.com/docs/en/manage-claude/opentelemetry/sdk.md</code></td>
+<td>"Extract the install command for my language, tracer provider setup, SDK options and environment variables"</td>
+</tr>
+<tr>
+<td>API tracing</td>
+<td><code>https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md</code></td>
+<td>"Extract how to add a destination through the Admin API or the Console, workspace selection, traceparent propagation, delivery rules, limits and delivery errors"</td>
+</tr>
+<tr>
+<td>Telemetry destinations API reference</td>
+<td><code>https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations.md</code></td>
+<td>"Extract the create, list, update, delete and test requests for telemetry destinations and their workspaces, every request field, and the response fields including state and delivery_health"</td>
+</tr>
+<tr>
+<td>Span reference</td>
+<td><code>https://platform.claude.com/docs/en/api/opentelemetry/spans.md</code></td>
+<td>"Extract span names, parents and children, and the attributes of the span I ask about"</td>
+</tr>
+</tbody>
+</table>
+<p>If a fetch fails, use <code>shared/opentelemetry.md</code>.</p>
 <h3>Admin API (Organization Management)</h3>
 <table>
 <thead>
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -281,9 +397,9 @@
 <td>"Extract service account, federation issuer, and federation rule management"</td>
 </tr>
 <tr>
-<td>Usage &amp; Cost Reports</td>
+<td>Usage &amp; Cost Reports (legacy)</td>
 <td><code>https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md</code></td>
-<td>"Extract usage and cost report endpoints (curl-only, not in the SDKs)"</td>
+<td>"Extract the legacy usage_report and cost_report endpoints (curl-only, not in the SDKs) and which platforms offer them"</td>
 </tr>
 </tbody>
 </table>
@@ -293,7 +409,7 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -305,7 +421,7 @@
 <tr>
 <td>Computer Use</td>
 <td><code>https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool.md</code></td>
-<td>"Extract the computer_toolset_20260801 setup (configs, member tools, batch actions, toolset_name on results), the Compatibility matrix, and the migration steps from computer_20251124"</td>
+<td>"Extract the computer_toolset_20260801 setup (configs, member tools, batch actions, toolset_name on results), the API support section, and the migration steps from computer_20251124"</td>
 </tr>
 <tr>
 <td>Bash Tool</td>
@@ -328,9 +444,19 @@
 <td>"Extract tool search setup, when to use, and cache interaction"</td>
 </tr>
 <tr>
+<td>Parallel Tool Use</td>
+<td><code>https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md</code></td>
+<td>"Extract execution semantics for several tool calls in one response, the result-formatting rules that keep parallel calls working, and how to disable them"</td>
+</tr>
+<tr>
 <td>Programmatic Tool Calling</td>
 <td><code>https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md</code></td>
-<td>"Extract PTC setup, script execution model, and tool invocation from code"</td>
+<td>"Extract PTC setup, script execution model, tool invocation from code, and when it pays"</td>
+</tr>
+<tr>
+<td>Fine-grained Tool Streaming</td>
+<td><code>https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming.md</code></td>
+<td>"Extract how to stream tool inputs as they are written, availability, and how to handle invalid or partial JSON"</td>
 </tr>
 <tr>
 <td>Skills</td>
@@ -350,24 +476,29 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Structured Outputs</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md</code></td>
-<td>"Extract output_config.format usage and schema enforcement"</td>
+<td>"Extract output_config.format usage, schema enforcement, and grammar compilation and caching"</td>
 </tr>
 <tr>
 <td>Compaction</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/compaction.md</code></td>
-<td>"Extract compaction setup, trigger config, and streaming with compaction"</td>
+<td>"Extract compaction setup, every way it can be triggered, trigger config, supported models and beta headers, and streaming with compaction"</td>
+</tr>
+<tr>
+<td>Message Threads</td>
+<td><code>https://platform.claude.com/docs/en/build-with-claude/message-threads.md</code></td>
+<td>"Extract the thread field rules, replay and what ends a thread, how long a thread lasts, cache_control on a thread, effect on price and rate limits, the SDK helper for my language, unsupported features, availability, and data retention"</td>
 </tr>
 <tr>
 <td>Context Editing</td>
 <td><code>https://platform.claude.com/docs/en/build-with-claude/context-editing.md</code></td>
-<td>"Extract context editing thresholds, what gets cleared, and configuration"</td>
+<td>"Extract context editing thresholds, what gets cleared, the minimum-to-clear setting, the effect on the prompt cache, and configuration"</td>
 </tr>
 <tr>
 <td>Citations</td>
@@ -388,7 +519,7 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -425,7 +556,7 @@
 <tr>
 <td>Self-Hosted Sandboxes</td>
 <td><code>https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes.md</code></td>
-<td>"Extract config:{type:self_hosted}, ANTHROPIC_ENVIRONMENT_KEY, EnvironmentWorker.run/handle_item, environments.work.poller(drain), beta_agent_toolset, ant beta:worker poll/run, webhook-driven wake, memory stores (ANTHROPIC_WORK_SECRET, memory_sync_interval/memory_sync_deletes)"</td>
+<td>"Extract config:{type:self_hosted}, ANTHROPIC_ENVIRONMENT_KEY, EnvironmentWorker.run/handle_item, environments.work.poller(drain), beta_agent_toolset, ant beta:worker poll/run, webhook-driven wake, memory stores (ANTHROPIC_WORK_SECRET, memory_sync_interval/memory_sync_deletions)"</td>
 </tr>
 <tr>
 <td>Self-Hosted Sandboxes - Security</td>
@@ -446,6 +577,11 @@
 <td>Files</td>
 <td><code>https://platform.claude.com/docs/en/managed-agents/files.md</code></td>
 <td>"Extract file upload, mount paths, session resources, and listing/downloading session outputs"</td>
+</tr>
+<tr>
+<td>Web Search &amp; Fetch Restrictions</td>
+<td><code>https://platform.claude.com/docs/en/managed-agents/tools-web-restrictions.md</code></td>
+<td>"Extract <code>allowed_domains</code> / <code>blocked_domains</code> rules and validation errors, how <code>allowed_hosts</code> and the organization's Console web settings apply in a session, and mid-session changes"</td>
 </tr>
 <tr>
 <td>Permission Policies</td>
@@ -516,7 +652,7 @@
 <tr>
 <th>Topic</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -549,13 +685,13 @@
 </table>
 <hr />
 <h2>Claude API SDK Repositories</h2>
-<p>WebFetch these when a binding (class, method, namespace, field) isn't covered in the cached <code>{lang}/</code> skill files or in the managed-agents docs above. The SDKs include beta managed-agents support for <code>/v1/agents</code>, <code>/v1/sessions</code>, <code>/v1/environments</code>, and related resources - search the repo for <code>BetaManagedAgents</code>, <code>beta.agents</code>, <code>beta.sessions</code>, or the equivalent namespace for that language.</p>
+<p>Fetch these when a binding (class, method, namespace, field) isn't covered in the cached <code>{lang}/</code> skill files or in the managed-agents docs above. The SDKs include beta managed-agents support for <code>/v1/agents</code>, <code>/v1/sessions</code>, <code>/v1/environments</code>, and related resources - search the repo for <code>BetaManagedAgents</code>, <code>beta.agents</code>, <code>beta.sessions</code>, or the equivalent namespace for that language.</p>
 <table>
 <thead>
 <tr>
 <th>SDK</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -604,7 +740,7 @@
 <tr>
 <th>SDK</th>
 <th>URL</th>
-<th>Extraction Prompt</th>
+<th>What to look for</th>
 </tr>
 </thead>
 <tbody>
@@ -617,7 +753,7 @@
 </table>
 <hr />
 <h2>Fallback Strategy</h2>
-<p>If WebFetch fails (network issues, URL changed):</p>
+<p>If a fetch fails (network issues, URL changed):</p>
 <ol>
 <li>Use cached content from the language-specific files (note the cache date)</li>
 <li>Inform user the data may be outdated</li>
