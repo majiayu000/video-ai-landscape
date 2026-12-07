@@ -74,3 +74,7 @@ npx -y pagefind --site site
 调研日期 2026-09-21。7 个仓库的克隆 SHA 固定在 `setup.sh`，厂商后续更新不影响本报告的可复现性。
 
 厂商商业对比，以及阿特拉斯技能、命令行、MCP 的做法，写在 [`docs/atlas-ecosystem-plan.md`](docs/atlas-ecosystem-plan.md)。
+
+## 许可证
+
+作者自己写的报告、研究文档、`data/` 数据和脚本以 [MIT](LICENSE) 授权。`site/skills/` 里 7 家厂商技能的副本、Higgsfield 流程图里的 CLI 原文和 Pagefind 生成的文件保留各自原来的许可证，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
