@@ -14,7 +14,6 @@ REPOS = {
     "higgsfield-skills": "Higgsfield 官方",
     "runwayml-skills": "Runway 官方",
     "runway-mcp-plugin": "Runway MCP 插件",
-    "atlascloud-skills": "AtlasCloud 官方",
     "fal-community-skills": "fal 社区",
     "elevenlabs-plugin": "ElevenLabs 插件",
     "anthropics-skills": "Anthropic 官方参照",

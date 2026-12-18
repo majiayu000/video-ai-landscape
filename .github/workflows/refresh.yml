@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 env:
-  REPOS: "higgsfield-skills runwayml-skills runway-mcp-plugin atlascloud-skills fal-community-skills elevenlabs-plugin anthropics-skills"
+  REPOS: "higgsfield-skills runwayml-skills runway-mcp-plugin fal-community-skills elevenlabs-plugin anthropics-skills"
 
 jobs:
   refresh:

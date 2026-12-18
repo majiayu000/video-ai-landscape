@@ -23,7 +23,7 @@ CLI 是命令行调用入口，Skill 是 Agent 在适用任务时读取的执行
 | 了解 Runway 的 Agent 接入 | [Runway 技能快照](/skills/runwayml-skills/) | 对照 [runwayml/skills 当前仓库](https://github.com/runwayml/skills)，以现行配置与账户可用性为准 |
 | 了解 Higgsfield 的技能结构 | [Higgsfield 完整解剖](higgsfield-skill-anatomy-2026-09-24)与[技能镜像](/skills/higgsfield-skills/) | 区分执行说明、参数参考和服务端依赖，不把提示词层当作全部运行逻辑 |
 | 找 fal 的相关生成技能 | [fal community 技能快照](/skills/fal-community-skills/) | 查看 [fal-ai-community/skills 当前仓库](https://github.com/fal-ai-community/skills)；保留 community 的来源身份 |
-| 学 Atlas 的提交、续查与文件验收 | [Atlas 技能快照](/skills/atlascloud-skills/)与[独立中文教程](https://majiayu000.github.io/atlas-tutorials/) | 从教程的来源版本开始；没有真实账户测试的示例不作为模型效果证据 |
+| 学 Atlas 的提交、续查与文件验收 | [Atlas 技能仓库](https://github.com/AtlasCloudAI/atlas-cloud-skills)与[独立中文教程](https://majiayu000.github.io/atlas-tutorials/) | 从教程的来源版本开始；没有真实账户测试的示例不作为模型效果证据 |
 
 这几条路线提供可读材料和来源选择，不是厂商质量、价格或成功率排名。需要跨厂商业务比较时，回到[全景报告](/)，同时核对报告日期和当前官方说明。
 
