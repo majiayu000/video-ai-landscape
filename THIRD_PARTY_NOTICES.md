@@ -6,7 +6,7 @@ Third-party content in this repository keeps its original license and copyright.
 
 ## 厂商技能仓库的副本
 
-`site/skills/<目录>/` 里的页面，以及 `index.html` 附录中摘录的 SKILL.md，是由下表 7 个上游仓库的 Markdown 渲染而来。所用版本固定在 [`setup.sh`](setup.sh)，CI 每周会前移。许可证按 2026-12-18 时 `setup.sh` 固定的版本核对。
+`site/skills/<目录>/` 里的页面，以及 `index.html` 附录中摘录的 SKILL.md，是由下表 6 个上游仓库的 Markdown 渲染而来。所用版本固定在 [`setup.sh`](setup.sh)，CI 每周会前移。许可证按 2026-12-18 时 `setup.sh` 固定的版本核对。
 
 | 目录 | 上游仓库 | 许可证 | 版权方 |
 | --- | --- | --- | --- |
@@ -16,11 +16,9 @@ Third-party content in this repository keeps its original license and copyright.
 | `fal-community-skills` | [fal-ai-community/skills](https://github.com/fal-ai-community/skills) | MIT | fal.ai；`skills/fal-redesign` 为 fal-ai-community contributors |
 | `elevenlabs-plugin` | [elevenlabs/plugin](https://github.com/elevenlabs/plugin) | MIT（见上游 `plugin.json` 和各 SKILL.md 的 `license` 字段，上游没有单独的 LICENSE 文件） | ElevenLabs |
 | `anthropics-skills` | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0（技能目录下的 `LICENSE.txt`；`doc-coauthoring` 目录没有单独的许可证文件） | Anthropic, PBC |
-| `atlascloud-skills` | [AtlasCloudAI/atlas-cloud-skills](https://github.com/AtlasCloudAI/atlas-cloud-skills) | 上游没有许可证文件 | Atlas Cloud |
 
 - MIT 部分：各上游的版权声明如上表，许可条款与本仓库 [LICENSE](LICENSE) 中的 MIT 条款相同。
 - Apache-2.0 部分：许可证全文见上游各技能目录的 `LICENSE.txt`，或 <https://www.apache.org/licenses/LICENSE-2.0>。
-- Atlas Cloud 部分：上游未附许可证，权利归 Atlas Cloud 所有，本仓库不授予任何使用权。
 
 ## 其他第三方内容
 

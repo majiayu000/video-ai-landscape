@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render every markdown doc from the 7 cloned vendor skill repos into site/skills/.
+"""Render every markdown doc from the 6 cloned vendor skill repos into site/skills/.
 
 Usage: uv run --with markdown python build_skills_site.py
 """
@@ -18,7 +18,6 @@ REPOS = {
     "higgsfield-skills": ("higgsfield-ai/skills", "Higgsfield 官方 Skills"),
     "runwayml-skills": ("runwayml/skills", "Runway 官方 Skills"),
     "runway-mcp-plugin": ("runwayml/runway-mcp-plugin", "Runway MCP 插件"),
-    "atlascloud-skills": ("AtlasCloudAI/atlas-cloud-skills", "AtlasCloud 官方 Skills"),
     "fal-community-skills": ("fal-ai-community/skills", "fal 社区 Skills"),
     "elevenlabs-plugin": ("elevenlabs/plugin", "ElevenLabs 插件"),
     "anthropics-skills": ("anthropics/skills", "Anthropic 官方参照"),
@@ -253,7 +252,8 @@ def build():
         f'<p>{n_skill} 个技能 · {n_doc} 篇参考文档</p>'
         f'<a class="go" href="/skills/{repo}/{idx}">浏览 →</a></div>'
         for repo, (label, slug, n_skill, n_doc, idx) in stats.items())
-    body = ("<h1>技能库 · 7 个官方仓库 · 466 篇文档</h1>"
+    total_docs = sum(n_skill + n_doc for _, _, n_skill, n_doc, _ in stats.values())
+    body = (f"<h1>技能库 · {len(stats)} 个官方仓库 · {total_docs} 篇文档</h1>"
             "<p style=\"color:var(--ink2)\">本地克隆的官方技能仓库全量渲染版，配套"
             "<a href=\"/\">《AI 视频厂商 CLI / Skill / MCP 全景对比》报告</a>阅读。</p>"
             f"<div class='cards'>{cards}</div>")
