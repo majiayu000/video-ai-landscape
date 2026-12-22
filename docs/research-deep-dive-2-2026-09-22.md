@@ -9,7 +9,7 @@
 
 ## 直接竞品拆解（VideoRouter / vibeframe / muapi 系 / RunComfy / PixVerse / ComfyUI 官方）
 
-六家竞品/近邻拆解（今天 2026-09-22；全部结论附一手 URL，本地 AtlasCloud CLI 仓库为"我们"的定位参照）。
+六家竞品/近邻拆解（今天 2026-09-22；全部结论附一手 URL）。
 
 【a) VideoRouter / videorouter.sh（Synvia Corp, Newark CA）】做什么：OpenAI 兼容统一 API 的"OpenRouter for video"，按价格/健康度在 Fal、WaveSpeedAI、Atlas Cloud、Replicate、Novita 之间路由，渲染中自动 failover，逐请求列出供应商成本+平台费；自建部分开源权重模型（Wan、HunyuanVideo、MiniMax H3）。商业模式：统一 2% 平台费（对标 OpenRouter 5.5%），无订阅无折扣，BYO key 也照收 2%；报价表直接列出 "MiniMax H3 Developer (Atlas) $0.020→$0.0202/sec"、"Wan 3.0 (Atlas) $0.0404/sec"——Atlas Cloud 是其上游供应商之一。不做什么：不开源平台本身；无 dry-run 成本预检/硬顶；官方 CLI @videorouter/cli 在 npm 不存在（registry 查询 not found），官方 skills 仓库 synvia-corp/videorouter-skills 0★；社区零牵引（HN 9/16 帖 1 分 1 评论，作者 franklin_yao karma=1；9/11 帖 2 分），5 天内从"Save 80%"改为"OpenRouter for video"说明定位仍在漂移。活跃度：官网与定价页活跃，GitHub 生态近乎为零。威胁等级：中高（方向与我们+中立层完全重叠，但执行面是空壳）；对 Atlas 同时是渠道而非纯对手。
 
@@ -389,7 +389,7 @@ Gemini 3.8 Flash 静态低分辨率 ≈ $0.005（980 in + 1K out token）；agen
 
 ## 本地源码考古 + PixVerse 参照（契约设计模式提取）
 
-对 7 个本地克隆仓库（anthropics/higgsfield/runwayml/runway-mcp/atlascloud/fal/elevenlabs 共 103 个 SKILL.md）做了契约设计模式考古，并以 PixVerse 官方仓库（skills + cli）为远程对照。核心发现：(1) frontmatter 三代演进——官方最小 name+description → 厂商扩展（version/user-invocable/allowed-tools/argument-hint/metadata），description 写法上 higgsfield 的「Use when 触发词 + NOT for 反向路由 + Chain with 链式声明」是技能间路由的最优解，无需任何额外机制；(2) 异步表达三派——CLI 阻塞（higgsfield --wait，默认 10m 超时/3s 间隔，rejoin 用 generate wait <id>）、SDK wait-helper（runway waitForTaskOutput，'Submit once; do not add a manual polling loop'）、显式轮询（fal --async→request_id→status；atlas 固定 2s），共同不变量是轮询静默、永不重复提交、状态查询只读；(3) 计费披露两极——runway 全透明（SKILL.md 内置每模型 credit 表、输出行带成本、get_credit_balance 前置）vs higgsfield「不预算成本、除非用户问」（cost 子命令按需），atlas 独特：把成本语义编入状态机（重试=显式决策，先报旧 ID 与新增成本）；(4) 错误处理四形态——错误→动作映射表（runway）、按报错字符串的 playbook 含 CLI 版本 bug workaround（higgsfield troubleshooting.md）、终态/非终态分类学（atlas：timeout/慢输出/轮询中断≠失败）、退出码语义学（PixVerse exit 0-7，'exit 0≠生成完成'、'exit 2 timeout≠提交失败'）；(5) 组合模式四派——基座+表面技能（runway-dev + '+' 语法）、基础技能+路由数据技能（fal genmedia + model-routing）、能力与方法论分离（atlas spec/execution 二分）、单入口三路由表（PixVerse 唯一 SKILL.md + capabilities/ + workflows/ + 'Read only what the task needs'）；(6) PixVerse 作为最接近路线的参照，其独有价值是把契约拆成三份独立文件：execution-contract.md（stdout/stderr 流分离、ID 分型与可移植性、部分批处理形态学、幂等键、并发退避 5/10/20s、cost_credits 缺失≠免费）、prompt-contract.md（生成式请求不改写、'Optimize and generate' 一次授权、禁止 mandatory quality/logo/subtitle pads、'Missing decorative detail is not a reason to ask questions'）、persistent-assets.md（角色/道具注册表），加上 capabilities.json 离线机器可读能力发现与不耗 credit 的离线回归测试套件。对照 Atlas CLI 现状（近期 commit 已有 agent input/recovery/artifact contracts 与 generate JSON contract），主要空位在：退出码语义表、幂等键、prompt 改写授权契约、部分失败输出形状、prose 回归测试。
+对 7 个本地克隆仓库（anthropics/higgsfield/runwayml/runway-mcp/atlascloud/fal/elevenlabs 共 103 个 SKILL.md）做了契约设计模式考古，并以 PixVerse 官方仓库（skills + cli）为远程对照。核心发现：(1) frontmatter 三代演进——官方最小 name+description → 厂商扩展（version/user-invocable/allowed-tools/argument-hint/metadata），description 写法上 higgsfield 的「Use when 触发词 + NOT for 反向路由 + Chain with 链式声明」是技能间路由的最优解，无需任何额外机制；(2) 异步表达三派——CLI 阻塞（higgsfield --wait，默认 10m 超时/3s 间隔，rejoin 用 generate wait <id>）、SDK wait-helper（runway waitForTaskOutput，'Submit once; do not add a manual polling loop'）、显式轮询（fal --async→request_id→status；atlas 固定 2s），共同不变量是轮询静默、永不重复提交、状态查询只读；(3) 计费披露两极——runway 全透明（SKILL.md 内置每模型 credit 表、输出行带成本、get_credit_balance 前置）vs higgsfield「不预算成本、除非用户问」（cost 子命令按需），atlas 独特：把成本语义编入状态机（重试=显式决策，先报旧 ID 与新增成本）；(4) 错误处理四形态——错误→动作映射表（runway）、按报错字符串的 playbook 含 CLI 版本 bug workaround（higgsfield troubleshooting.md）、终态/非终态分类学（atlas：timeout/慢输出/轮询中断≠失败）、退出码语义学（PixVerse exit 0-7，'exit 0≠生成完成'、'exit 2 timeout≠提交失败'）；(5) 组合模式四派——基座+表面技能（runway-dev + '+' 语法）、基础技能+路由数据技能（fal genmedia + model-routing）、能力与方法论分离（atlas spec/execution 二分）、单入口三路由表（PixVerse 唯一 SKILL.md + capabilities/ + workflows/ + 'Read only what the task needs'）；(6) PixVerse 作为最接近路线的参照，其独有价值是把契约拆成三份独立文件：execution-contract.md（stdout/stderr 流分离、ID 分型与可移植性、部分批处理形态学、幂等键、并发退避 5/10/20s、cost_credits 缺失≠免费）、prompt-contract.md（生成式请求不改写、'Optimize and generate' 一次授权、禁止 mandatory quality/logo/subtitle pads、'Missing decorative detail is not a reason to ask questions'）、persistent-assets.md（角色/道具注册表），加上 capabilities.json 离线机器可读能力发现与不耗 credit 的离线回归测试套件。主要空位在：退出码语义表、幂等键、prompt 改写授权契约、部分失败输出形状、prose 回归测试。
 
 ### 关键信号
 
@@ -421,7 +421,7 @@ Gemini 3.8 Flash 静态低分辨率 ≈ $0.005（980 in + 1K out token）；agen
 ### 空位与建议
 
 - **我们的 CLI 缺少显式退出码语义表：agent 无法从退出码区分'查询成功但生成未完成'与'提交失败'，容易把 timeout 当成提交失败而重复提交**
-  - 证据：PixVerse exit 0-7 每码配 agent 动作（2=timeout 'Resume the existing task; do not assume submission failed'；4=insufficient credits 'stop until resolved'；7=concurrency 'query account slots --json, then bounded backoff'），且明令 'never classify a partial batch from an exit code alone'；对照本仓（AtlasCloudTeam/cli）近期 commit 'harden agent input, recovery, and artifact contracts' 说明恢复契约在建设中但退出码语义未见文档化
+  - 证据：PixVerse exit 0-7 每码配 agent 动作（2=timeout 'Resume the existing task; do not assume submission failed'；4=insufficient credits 'stop until resolved'；7=concurrency 'query account slots --json, then bounded backoff'），且明令 'never classify a partial batch from an exit code alone'
   - 建议：建议 1：为 CLI 定义 0-7 式稳定退出码表并写进 SKILL.md/契约文件，每码必须附 agent 应做动作一句；至少覆盖：成功≠生成完成、轮询超时≠提交失败、余额不足即停、并发限制退避重试。这是 agent 契约的第一公民，优先于一切 flag 设计
 - **缺少幂等键机制：网络歧义（请求发出但响应丢失）后 agent 无法安全重试，只能赌'任务其实没创建'**
   - 证据：PixVerse：'Use a stable --idempotency-key from the first submission'，同一逻辑重试复用 key，有意重跑换新 key 'and may cost credits'；voice/music 的 --client-request-id 明确'仅 tracing 非去重'，歧义网络错误后禁止自动重提；atlas 状态机则要求重试前'报告旧 ID 与新增成本'
@@ -457,7 +457,6 @@ Gemini 3.8 Flash 静态低分辨率 ≈ $0.005（980 in + 1K out token）；agen
 - PixVerse persistent-assets.md（角色/道具注册表协议）未读取——它是第三份契约，其'注册表+导入+缓存'协议可能对我们的人物一致性（reference_id 类）功能有直接参考价值
 - higgsfield-ai/cli 仓库本身未核查（install.sh URL 来自 SKILL.md 正文）；其 --wait 幂等性（超时后 rejoin 是否可能重复创建任务）未知
 - fal skills/index.json 与 build-skills-index.py 的技能发现/分发机制未深读——若我们在做 marketplace 式分发可补查
-- Atlas CLI 当前 --wait 实现在歧义网络错误后的行为（是否已有幂等保护）需在本仓源码中确认，方能评估建议 2 的实现成本
 
 ### 来源
 
