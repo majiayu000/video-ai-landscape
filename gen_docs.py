@@ -17,7 +17,7 @@ OUT = ROOT / "site" / "docs"
 # 公开调研文档白名单（内部战略/执行文档不上站）: (文件名, 展示标题)
 DOCS = [
     # 绝对路径 = 外源文档（videokit 仓库），相对路径 = 本库 docs/
-    ("/Users/lifcc/Desktop/code/AI/tools/videokit/docs/CONTRACT-v0.md", "videokit 契约 v0 · 跨厂商任务层（草案）"),
+    (str(Path.home() / "Desktop/code/AI/tools/videokit/docs/CONTRACT-v0.md"), "videokit 契约 v0 · 跨厂商任务层（草案）"),
     ("higgsfield-skill-anatomy-2026-09-24.md", "Higgsfield Skills 完整解剖"),
     ("higgsfield-ecosystem-assessment-2026-09-24.md", "Higgsfield 生态与效果评估"),
     ("higgsfield-prompt-enhancer-finding-2026-09-24.md", "PromptEnhancer：CLI 效果依赖调研"),
